@@ -17,7 +17,7 @@ This monorepo publishes three independent PyPI packages, each with its own versi
 3. Review the draft release, then Publish → edits sync back to RELEASE_NOTES.md
 4. publish-pypi (automatic)     → package lands on PyPI
 
-Also on tag push: **api-doc.yml** (any package) regenerates the API docs and opens a PR in `SAP/ai-sdk`; **documentation.yml** (`gen` only) builds the Sphinx HTML.
+Also on tag push: **api-doc.yml** (any package) regenerates the API docs and opens a PR in `SAP/ai-sdk`.
 
 ## Commit scopes
 
