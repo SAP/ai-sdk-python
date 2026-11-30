@@ -10,9 +10,10 @@ from gen_ai_hub.proxy.core.proxy_clients import get_proxy_client, proxy_version_
 from gen_ai_hub.proxy.gen_ai_hub_proxy.client import (
     GenAIHubProxyClient,
     Deployment,
+    Model,
     temporary_headers_addition,
 )
-from tests.mock import get_mocked_ai_core_client, ai_core_ai_api_mocker
+from tests.mock import get_mocked_ai_core_client, ai_core_ai_api_mocker, MOCK_MODEL
 
 
 class TestProxyClient(unittest.TestCase):
@@ -116,15 +117,18 @@ class TestProxyClient(unittest.TestCase):
     def test_models_property(self):
         with proxy_version_context("gen-ai-hub"):
             proxy_client = get_proxy_client(**self.proxy_kwargs)
-            mock_model = MagicMock()
             mock_query_result = MagicMock()
-            mock_query_result.resources = [mock_model]
+            mock_query_result.resources = [MOCK_MODEL]
+            self.addCleanup(setattr, proxy_client, "ai_core_client", proxy_client.ai_core_client)
             proxy_client.ai_core_client = MagicMock()
             proxy_client.ai_core_client.model.query.return_value = mock_query_result
 
             result = proxy_client.models
 
-            self.assertEqual(result, [mock_model])
+            self.assertEqual(len(result), 1)
+            self.assertIsInstance(result[0], Model)
+            self.assertEqual(result[0].model, "gpt-4o-mini")
+            self.assertEqual(result[0].executable_id, "azure-openai")
             proxy_client.ai_core_client.model.query.assert_called_once()
 
     def test_client_mock_discovery(self):
