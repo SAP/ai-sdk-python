@@ -18,6 +18,7 @@ from gen_ai_hub.batch_service.models.request import (
     BatchOutput,
     BatchSpec,
 )
+from gen_ai_hub._base_model import validate_response
 from gen_ai_hub.batch_service.models.response import (
     BatchCreateResponse,
     BatchListResponse,
@@ -159,7 +160,7 @@ class BatchService:
         )
         if not response.is_success:
             _handle_http_error(response)
-        return BatchCreateResponse(**response.json())
+        return validate_response(BatchCreateResponse, response.json())
 
     def list(
         self, timeout: Union[int, float, httpx.Timeout, None] = None
@@ -177,7 +178,7 @@ class BatchService:
         )
         if not response.is_success:
             _handle_http_error(response)
-        return BatchListResponse(**response.json())
+        return validate_response(BatchListResponse, response.json())
 
     def get(
         self, batch_id: str, timeout: Union[int, float, httpx.Timeout, None] = None
@@ -197,7 +198,7 @@ class BatchService:
         )
         if not response.is_success:
             _handle_http_error(response)
-        return BatchDetailResponse(**response.json())
+        return validate_response(BatchDetailResponse, response.json())
 
     def get_status(
         self, batch_id: str, timeout: Union[int, float, httpx.Timeout, None] = None
@@ -217,7 +218,7 @@ class BatchService:
         )
         if not response.is_success:
             _handle_http_error(response)
-        return BatchStatusResponse(**response.json())
+        return validate_response(BatchStatusResponse, response.json())
 
     def cancel(
         self, batch_id: str, timeout: Union[int, float, httpx.Timeout, None] = None
@@ -237,7 +238,7 @@ class BatchService:
         )
         if not response.is_success:
             _handle_http_error(response)
-        return BatchCancelResponse(**response.json())
+        return validate_response(BatchCancelResponse, response.json())
 
     def delete(
         self, batch_id: str, timeout: Union[int, float, httpx.Timeout, None] = None
@@ -257,7 +258,7 @@ class BatchService:
         )
         if not response.is_success:
             _handle_http_error(response)
-        return BatchDeleteResponse(**response.json())
+        return validate_response(BatchDeleteResponse, response.json())
 
     # ------------------------------------------------------------------
     # Async API
@@ -303,7 +304,7 @@ class BatchService:
         )
         if not response.is_success:
             _handle_http_error(response)
-        return BatchCreateResponse(**response.json())
+        return validate_response(BatchCreateResponse, response.json())
 
     async def alist(
         self, timeout: Union[int, float, httpx.Timeout, None] = None
@@ -321,7 +322,7 @@ class BatchService:
         )
         if not response.is_success:
             _handle_http_error(response)
-        return BatchListResponse(**response.json())
+        return validate_response(BatchListResponse, response.json())
 
     async def aget(
         self, batch_id: str, timeout: Union[int, float, httpx.Timeout, None] = None
@@ -341,7 +342,7 @@ class BatchService:
         )
         if not response.is_success:
             _handle_http_error(response)
-        return BatchDetailResponse(**response.json())
+        return validate_response(BatchDetailResponse, response.json())
 
     async def aget_status(
         self, batch_id: str, timeout: Union[int, float, httpx.Timeout, None] = None
@@ -361,7 +362,7 @@ class BatchService:
         )
         if not response.is_success:
             _handle_http_error(response)
-        return BatchStatusResponse(**response.json())
+        return validate_response(BatchStatusResponse, response.json())
 
     async def acancel(
         self, batch_id: str, timeout: Union[int, float, httpx.Timeout, None] = None
@@ -381,7 +382,7 @@ class BatchService:
         )
         if not response.is_success:
             _handle_http_error(response)
-        return BatchCancelResponse(**response.json())
+        return validate_response(BatchCancelResponse, response.json())
 
     async def adelete(
         self, batch_id: str, timeout: Union[int, float, httpx.Timeout, None] = None
@@ -401,7 +402,7 @@ class BatchService:
         )
         if not response.is_success:
             _handle_http_error(response)
-        return BatchDeleteResponse(**response.json())
+        return validate_response(BatchDeleteResponse, response.json())
 
     # ------------------------------------------------------------------
     # Resource management

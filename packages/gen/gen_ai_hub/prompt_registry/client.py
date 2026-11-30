@@ -21,6 +21,7 @@ from .models.orchestration_config import (
     OrchestrationConfigDeleteResponse,
     OrchestrationConfig,
 )
+from gen_ai_hub._base_model import validate_response
 
 # Constants
 PATH_SCENARIOS = "/lm/scenarios"
@@ -83,7 +84,7 @@ class PromptTemplateClient(PromptRegistryClient):
             convert_body_to_camel_case=False,
         )
 
-        return PromptTemplatePostResponse(**response)
+        return validate_response(PromptTemplatePostResponse, response)
 
     def get_prompt_templates(
         self,
@@ -118,7 +119,7 @@ class PromptTemplateClient(PromptRegistryClient):
 
         response = self.rest_client.get(path=PATH_PROMPT_TEMPLATES, params=query_params)
 
-        return PromptTemplateListResponse(**response)
+        return validate_response(PromptTemplateListResponse, response)
 
     def get_prompt_template_by_id(self, template_id: str) -> PromptTemplateGetResponse:
         """Retrieve a specific version of the prompt template by ID.
@@ -131,7 +132,7 @@ class PromptTemplateClient(PromptRegistryClient):
 
         response = self.rest_client.get(path=f"{PATH_PROMPT_TEMPLATES}/{template_id}")
 
-        return PromptTemplateGetResponse(**response)
+        return validate_response(PromptTemplateGetResponse, response)
 
     def get_prompt_template_history(
         self, scenario: str, name: str, version: str, top: int = None, skip: int = None
@@ -163,7 +164,7 @@ class PromptTemplateClient(PromptRegistryClient):
             params=params or None,
         )
 
-        return PromptTemplateListResponse(**response)
+        return validate_response(PromptTemplateListResponse, response)
 
     def delete_prompt_template_by_id(
         self, template_id: str
@@ -178,7 +179,7 @@ class PromptTemplateClient(PromptRegistryClient):
 
         response = self.rest_client.delete(f"{PATH_PROMPT_TEMPLATES}/{template_id}")
 
-        return PromptTemplateDeleteResponse(**response)
+        return validate_response(PromptTemplateDeleteResponse, response)
 
     def import_prompt_template(self, file: bytes) -> PromptTemplatePostResponse:
         """Import a runtime/declarative prompt template into the design time environment.
@@ -194,7 +195,7 @@ class PromptTemplateClient(PromptRegistryClient):
         response = self.rest_client.post(
             path=f"{PATH_PROMPT_TEMPLATES}/import", **kwargs
         )
-        return PromptTemplatePostResponse(**response)
+        return validate_response(PromptTemplatePostResponse, response)
 
     def export_prompt_template(self, template_id: str) -> bytes:
         """Export a design time template in a declarative compatible yaml file. Supports only single file export.
@@ -251,7 +252,7 @@ class PromptTemplateClient(PromptRegistryClient):
             **kwargs,
         )
 
-        return PromptTemplateSubstitutionResponse(**response)
+        return validate_response(PromptTemplateSubstitutionResponse, response)
 
     def fill_prompt_template_by_id(
         self, template_id: str, input_params: dict, metadata: bool = False
@@ -277,7 +278,7 @@ class PromptTemplateClient(PromptRegistryClient):
             **kwargs,
         )
 
-        return PromptTemplateSubstitutionResponse(**response)
+        return validate_response(PromptTemplateSubstitutionResponse, response)
 
 
 class OrchestrationConfigClient(PromptRegistryClient):
@@ -313,7 +314,7 @@ class OrchestrationConfigClient(PromptRegistryClient):
             convert_body_to_camel_case=False,
         )
 
-        return OrchestrationConfigPostResponse(**response)
+        return validate_response(OrchestrationConfigPostResponse, response)
 
     def get_orchestration_configs(
         self,
@@ -357,7 +358,7 @@ class OrchestrationConfigClient(PromptRegistryClient):
             convert_params_to_camel_case=False,
         )
 
-        return OrchestrationConfigListResponse(**response)
+        return validate_response(OrchestrationConfigListResponse, response)
 
     def get_orchestration_config_by_id(
         self, config_id: str, resolve_template_ref: bool = None
@@ -378,7 +379,7 @@ class OrchestrationConfigClient(PromptRegistryClient):
             params=query_params,
             convert_params_to_camel_case=False,
         )
-        return OrchestrationConfigGetResponse(**response)
+        return validate_response(OrchestrationConfigGetResponse, response)
 
     def get_orchestration_config_history(
         self,
@@ -412,7 +413,7 @@ class OrchestrationConfigClient(PromptRegistryClient):
             },
             convert_params_to_camel_case=False,
         )
-        return OrchestrationConfigListResponse(**response)
+        return validate_response(OrchestrationConfigListResponse, response)
 
     def delete_orchestration_config_by_id(
         self, config_id: str
@@ -427,7 +428,7 @@ class OrchestrationConfigClient(PromptRegistryClient):
         """
 
         response = self.rest_client.delete(f"{PATH_REGISTRY_CONFIG}/{config_id}")
-        return OrchestrationConfigDeleteResponse(**response)
+        return validate_response(OrchestrationConfigDeleteResponse, response)
 
     def import_orchestration_config(
         self, file: bytes
@@ -445,7 +446,7 @@ class OrchestrationConfigClient(PromptRegistryClient):
         response = self.rest_client.post(
             path=f"{PATH_REGISTRY_CONFIG}/import", **kwargs
         )
-        return OrchestrationConfigPostResponse(**response)
+        return validate_response(OrchestrationConfigPostResponse, response)
 
     def export_orchestration_config(self, config_id: str) -> bytes:
         """Export a design orchestration config  in a declarative compatible yaml file.
