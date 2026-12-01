@@ -263,6 +263,7 @@ class GenAIHubProxyClient(BaseProxyClient, extra="allow"):
     # private_attributes
     _headers_addition: Dict[str, str] = PrivateAttr(default={})
     _deployments: List[Deployment] = PrivateAttr(default_factory=list)
+    _models: List[Model] = PrivateAttr(default_factory=list)
 
     @model_validator(mode="before")
     @classmethod
@@ -305,10 +306,6 @@ class GenAIHubProxyClient(BaseProxyClient, extra="allow"):
         return self._get_models()
 
     @property
-    def model_class(self) -> Type[Model]:
-        return Model
-
-    @property
     def deployments(self) -> List[Deployment]:
         return self.get_deployments()
 
@@ -324,8 +321,19 @@ class GenAIHubProxyClient(BaseProxyClient, extra="allow"):
         ]
 
     def _get_models(self) -> List[Model]:
+        if len(self._models) == 0:
+            self.update_models()
+        return self._models
+
+    def update_models(self) -> List[Model]:
+        """Update the list of models from the GenAI Hub.
+
+        :return: List of updated models.
+        :rtype: List[Model]
+        """
         query_result = self.ai_core_client.model.query()
-        return query_result.resources
+        self._models = query_result.resources
+        return self._models
 
     def select_deployment(self, raise_on_multiple: bool = False, **search_key_value):
         if not search_key_value:
