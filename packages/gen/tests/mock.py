@@ -75,10 +75,6 @@ class MockProxyClient(BaseProxyClient):
     def models(self) -> List:
         return []
 
-    @property
-    def model_class(self) -> Type:
-        return dict
-
     @classmethod
     def get_home(cls):
         return pathlib.Path(

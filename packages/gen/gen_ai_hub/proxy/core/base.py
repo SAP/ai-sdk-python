@@ -91,9 +91,5 @@ class BaseProxyClient(ABC, BaseModel, metaclass=CombinedMeta):
     @abstractmethod
     def models(self) -> List: ...
 
-    @property
-    @abstractmethod
-    def model_class(self) -> Type: ...
-
     @abstractmethod
     def select_deployment(self, **kwargs) -> BaseDeployment: ...
