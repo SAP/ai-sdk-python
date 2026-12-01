@@ -119,7 +119,9 @@ class TestProxyClient(unittest.TestCase):
             proxy_client = get_proxy_client(**self.proxy_kwargs)
             mock_query_result = MagicMock()
             mock_query_result.resources = [MOCK_MODEL]
-            self.addCleanup(setattr, proxy_client, "ai_core_client", proxy_client.ai_core_client)
+            self.addCleanup(
+                setattr, proxy_client, "ai_core_client", proxy_client.ai_core_client
+            )
             proxy_client.ai_core_client = MagicMock()
             proxy_client.ai_core_client.model.query.return_value = mock_query_result
 

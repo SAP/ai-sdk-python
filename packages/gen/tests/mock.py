@@ -30,9 +30,7 @@ PREFIX: Final[str] = "MOCK_LLM"
 
 # Minimal Model instance for mocking the /v2/lm/models endpoint
 MOCK_MODEL = Model(
-    executable_id="azure-openai",
-    model="gpt-4o-mini",
-    description="GPT-4o Mini model",
+    executable_id="azure-openai", model="gpt-4o-mini", description="GPT-4o Mini model"
 )
 MOCK_LLM_DEFAULT_HOME: Final[str] = pathlib.Path("~/.mock_llm").expanduser().__str__()
 
