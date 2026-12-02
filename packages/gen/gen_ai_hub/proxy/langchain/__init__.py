@@ -18,7 +18,6 @@ else:
         )
 
 
-
 __all__ = ["init_llm", "init_embedding_model"]
 
 try:
