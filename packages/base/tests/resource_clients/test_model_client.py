@@ -27,8 +27,8 @@ class TestModelClient(ResourceClientTestBase):
                         "contextLength": 2048,
                         "inputTypes": ["text", "image"],
                         "capabilities": ["classification", "generation"],
-                        "metadata": {"key1": "value1"},
-                        "cost": {"unit": "USD", "value": "0.01"},
+                        "metadata": [{"key1": "value1"}],
+                        "cost": [{"unit": "USD", "value": "0.01"}],
                     },
                     {
                         "isLatest": False,

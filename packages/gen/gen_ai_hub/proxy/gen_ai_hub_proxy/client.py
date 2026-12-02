@@ -12,6 +12,7 @@ from enum import Enum
 from fnmatch import fnmatch
 from typing import Any, ClassVar, Dict, List, Optional, Tuple, Type, Union
 
+from ai_api_client_sdk.models.model import Model
 from ai_api_client_sdk.models.status import Status
 from ai_core_sdk.ai_core_v2_client import AICoreV2Client
 from pydantic import (
@@ -262,6 +263,7 @@ class GenAIHubProxyClient(BaseProxyClient, extra="allow"):
     # private_attributes
     _headers_addition: Dict[str, str] = PrivateAttr(default={})
     _deployments: List[Deployment] = PrivateAttr(default_factory=list)
+    _models: List[Model] = PrivateAttr(default_factory=list)
 
     @model_validator(mode="before")
     @classmethod
@@ -300,6 +302,10 @@ class GenAIHubProxyClient(BaseProxyClient, extra="allow"):
         return self.get_request_header()
 
     @property
+    def models(self) -> List[Model]:
+        return self._get_models()
+
+    @property
     def deployments(self) -> List[Deployment]:
         return self.get_deployments()
 
@@ -313,6 +319,21 @@ class GenAIHubProxyClient(BaseProxyClient, extra="allow"):
             for deployment in self.deployments
             if _deployment_matches(deployment, **search_key_value)
         ]
+
+    def _get_models(self) -> List[Model]:
+        if len(self._models) == 0:
+            self.update_models()
+        return self._models
+
+    def update_models(self) -> List[Model]:
+        """Update the list of models from the GenAI Hub.
+
+        :return: List of updated models.
+        :rtype: List[Model]
+        """
+        query_result = self.ai_core_client.model.query()
+        self._models = query_result.resources
+        return self._models
 
     def select_deployment(self, raise_on_multiple: bool = False, **search_key_value):
         if not search_key_value:
