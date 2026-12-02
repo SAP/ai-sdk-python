@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Any, Dict, Optional, List
 
 
@@ -10,7 +11,7 @@ class ModelVersion:
     :param deprecated: True if model version is deprecated, otherwise false
     :type deprecated: bool
     :param retirement_date: Retirement date of the model version, defaults to None
-    :type retirement_date: str, optional
+    :type retirement_date: datetime, optional
     :param context_length: Context length of the model version, defaults to None
     :type context_length: int, optional
     :param input_types: Input types supported by the model version, defaults to None
@@ -35,7 +36,7 @@ class ModelVersion:
         name: str,
         is_latest: bool,
         deprecated: bool,
-        retirement_date: Optional[str] = None,
+        retirement_date: Optional[datetime] = None,
         context_length: Optional[int] = None,
         input_types: Optional[List[str]] = None,
         capabilities: Optional[List[str]] = None,
