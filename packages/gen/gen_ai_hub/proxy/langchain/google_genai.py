@@ -144,10 +144,10 @@ class GoogleGenerativeAIEmbeddings(
 def init_chat_model(
     proxy_client: BaseProxyClient,
     deployment: Deployment,
-    temperature: float = 0.0,
-    max_tokens: int = 256,
+    temperature: Optional[float] = None,
+    max_tokens: Optional[int] = None,
     top_k: Optional[int] = None,
-    top_p: float = 1.0,
+    top_p: Optional[float] = None,
 ):
     """Initialize a ChatGoogleGenerativeAI model with the given parameters.
 
@@ -155,25 +155,29 @@ def init_chat_model(
     :type proxy_client: BaseProxyClient
     :param deployment: deployment information for the model
     :type deployment: Deployment
-    :param temperature: sampling temperature, defaults to 0.0
-    :type temperature: float, optional
-    :param max_tokens: maximum number of tokens to generate, defaults to 256
-    :type max_tokens: int, optional
-    :param top_k: k for top-k sampling, defaults to None
+    :param temperature: sampling temperature; if None, the model default is used
+    :type temperature: Optional[float], optional
+    :param max_tokens: maximum number of tokens to generate; if None, the model default is used
+    :type max_tokens: Optional[int], optional
+    :param top_k: k for top-k sampling; if None, the model default is used
     :type top_k: Optional[int], optional
-    :param top_p: p for nucleus sampling, defaults to 1.0
-    :type top_p: float, optional
+    :param top_p: p for nucleus sampling; if None, the model default is used
+    :type top_p: Optional[float], optional
     :return: initialized ChatGoogleGenerativeAI model
     :rtype: ChatGoogleGenerativeAI
     """
+    model_kwargs = {
+        "temperature": temperature,
+        "max_output_tokens": max_tokens,
+        "top_k": top_k,
+        "top_p": top_p,
+    }
+    model_kwargs = {k: v for k, v in model_kwargs.items() if v is not None}
     return ChatGoogleGenerativeAI(
         model=deployment.model_name,
         deployment_id=deployment.deployment_id,
         proxy_client=proxy_client,
-        temperature=temperature,
-        max_output_tokens=max_tokens,
-        top_k=top_k,
-        top_p=top_p,
+        **model_kwargs,
     )
 
 
