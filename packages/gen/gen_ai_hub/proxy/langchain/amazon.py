@@ -199,7 +199,7 @@ def _build_bedrock_model_kwargs(
 
     is_anthropic = deployment.model_name.startswith("anthropic")
 
-    if temperature is not None and not is_anthropic:
+    if temperature is not None:
         model_kwargs["temperature"] = temperature
 
     if config:
@@ -209,6 +209,8 @@ def _build_bedrock_model_kwargs(
         # The Bedrock Invoke API supports top_k for Anthropic Claude models.
         if top_k is not None:
             model_kwargs["top_k"] = top_k
+        if top_p is not None:
+            model_kwargs["top_p"] = top_p
         if max_tokens is not None:
             model_kwargs["max_tokens"] = max_tokens
     else:  # Assuming Amazon bedrock models otherwise
