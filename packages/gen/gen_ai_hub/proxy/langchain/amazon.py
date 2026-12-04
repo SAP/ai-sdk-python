@@ -63,7 +63,9 @@ class AICoreBedrockBaseModel(BaseModel):
             "config_name": config_name,
             "proxy_client": proxy_client,
         }
-        kwargs["client_params"] = client_params
+        model_kwargs = kwargs.pop("model_kwargs", {}) or {}
+        model_kwargs["client_params"] = client_params
+        kwargs["model_kwargs"] = model_kwargs
         super().__init__(*args, model_id=model_id, **kwargs)
 
     @staticmethod
@@ -185,30 +187,41 @@ class BedrockEmbeddings(AICoreBedrockBaseModel, BedrockEmbeddings_):
 
 def _build_bedrock_model_kwargs(
     deployment: Deployment,
-    temperature: float,
-    max_tokens: int,
+    temperature: Optional[float],
+    max_tokens: Optional[int],
     top_k: Optional[int],
-    top_p: float,
+    top_p: Optional[float],
     stop_sequences: Optional[List[str]],
     config: Optional[Config],
 ) -> Dict[str, Any]:
     """Builds the model_kwargs dictionary for Bedrock models."""
-    if top_k:
-        logging.warning(
-            "Top-k is disabled for Amazon Bedrock models. Ignoring top-k value."
-        )
+    model_kwargs = {}
 
-    model_kwargs = {"temperature": temperature}
+    is_anthropic = deployment.model_name.startswith("anthropic")
+
+    if temperature is not None and not is_anthropic:
+        model_kwargs["temperature"] = temperature
 
     if config:
         model_kwargs["config"] = config
 
-    if deployment.model_name.startswith("anthropic"):
-        model_kwargs["max_tokens"] = max_tokens
-        model_kwargs["top_p"] = top_p
+    if is_anthropic:
+        # The Bedrock Invoke API supports top_k for Anthropic Claude models.
+        if top_k is not None:
+            model_kwargs["top_k"] = top_k
+        if max_tokens is not None:
+            model_kwargs["max_tokens"] = max_tokens
     else:  # Assuming Amazon bedrock models otherwise
-        model_kwargs["maxTokenCount"] = max_tokens
-        model_kwargs["topP"] = top_p
+        # Amazon Titan/Nova text-generation config has no top_k parameter.
+        if top_k is not None:
+            logging.warning(
+                "Top-k is not supported for Amazon Bedrock models. "
+                "Ignoring top-k value."
+            )
+        if max_tokens is not None:
+            model_kwargs["maxTokenCount"] = max_tokens
+        if top_p is not None:
+            model_kwargs["topP"] = top_p
         if stop_sequences:
             model_kwargs["stopSequences"] = stop_sequences
 
@@ -218,10 +231,10 @@ def _build_bedrock_model_kwargs(
 def init_chat_model(
     proxy_client: BaseProxyClient,
     deployment: Deployment,
-    temperature: float = 0.0,
-    max_tokens: int = 256,
+    temperature: Optional[float] = None,
+    max_tokens: Optional[int] = None,
     top_k: Optional[int] = None,
-    top_p: float = 1.0,
+    top_p: Optional[float] = None,
     stop_sequences: List[str] = None,
     model_id: Optional[str] = "",
     config: Optional[Config] = None,
@@ -232,14 +245,18 @@ def init_chat_model(
     :type proxy_client: BaseProxyClient
     :param deployment: the deployment information
     :type deployment: Deployment
-    :param temperature: the temperature for the model, defaults to 0.0
-    :type temperature: float, optional
-    :param max_tokens: the maximum number of tokens to generate, defaults to 256
-    :type max_tokens: int, optional
-    :param top_k: the top-k sampling parameter, defaults to None
+    :param temperature: the temperature for the model. If not set, the model
+                        default is used (optional)
+    :type temperature: Optional[float], optional
+    :param max_tokens: the maximum number of tokens to generate. If not set, the
+                       model default is used (optional)
+    :type max_tokens: Optional[int], optional
+    :param top_k: the top-k sampling parameter. If not set, the model default is
+                  used (optional)
     :type top_k: Optional[int], optional
-    :param top_p: the top-p sampling parameter, defaults to 1.0
-    :type top_p: float, optional
+    :param top_p: the top-p sampling parameter. If not set, the model default is
+                  used (optional)
+    :type top_p: Optional[float], optional
     :param stop_sequences: the stop sequences for the model, defaults to None
     :type stop_sequences: List[str], optional
     :param model_id: the model identifier, defaults to ''
@@ -272,10 +289,10 @@ def init_chat_model(
 def init_chat_converse_model(
     proxy_client: BaseProxyClient,
     deployment: Deployment,
-    temperature: float = 0.0,
-    max_tokens: int = 256,
+    temperature: Optional[float] = None,
+    max_tokens: Optional[int] = None,
     top_k: Optional[int] = None,
-    top_p: float = 1.0,
+    top_p: Optional[float] = None,
     stop_sequences: List[str] = None,
     model_id: Optional[str] = "",
     config: Optional[Config] = None,
@@ -293,14 +310,17 @@ def init_chat_converse_model(
     :type proxy_client: BaseProxyClient
     :param deployment: the deployment information
     :type deployment: Deployment
-    :param temperature: the temperature for the model, defaults to 0.0
-    :type temperature: float, optional
-    :param max_tokens: the maximum number of tokens to generate, defaults to 256
-    :type max_tokens: int, optional
+    :param temperature: the temperature for the model. If not set, the model
+                        default is used (optional)
+    :type temperature: Optional[float], optional
+    :param max_tokens: the maximum number of tokens to generate. If not set, the
+                       model default is used (optional)
+    :type max_tokens: Optional[int], optional
     :param top_k: the top-k sampling parameter, defaults to None
     :type top_k: Optional[int], optional
-    :param top_p: the top-p sampling parameter, defaults to 1.0
-    :type top_p: float, optional
+    :param top_p: the top-p sampling parameter. If not set, the model default is
+                  used (optional)
+    :type top_p: Optional[float], optional
     :param stop_sequences: the stop sequences for the model, defaults to None
     :type stop_sequences: List[str], optional
     :param model_id: the model identifier, defaults to ''
@@ -310,17 +330,31 @@ def init_chat_converse_model(
     :return: the initialized chat model
     :rtype: ChatBedrockConverse
     """
-    return ChatBedrockConverse(
-        model_name=deployment.model_name,
-        model_id=model_id,
-        deployment_id=deployment.deployment_id,
-        proxy_client=proxy_client,
-        temperature=temperature,
-        max_tokens=max_tokens,
-        top_p=top_p,
-        stop_sequences=stop_sequences,
-        config=config,
-    )
+    
+    additional_model_request_fields = {}
+    if top_k is not None:
+        additional_model_request_fields["top_k"] = top_k
+
+    converse_kwargs: Dict[str, Any] = {
+        "model_name": deployment.model_name,
+        "model_id": model_id,
+        "deployment_id": deployment.deployment_id,
+        "proxy_client": proxy_client,
+        "stop_sequences": stop_sequences,
+        "config": config,
+    }
+    if max_tokens is not None:
+        converse_kwargs["max_tokens"] = max_tokens
+    if temperature is not None:
+        converse_kwargs["temperature"] = temperature
+    if top_p is not None:
+        converse_kwargs["top_p"] = top_p
+    if additional_model_request_fields:
+        converse_kwargs["additional_model_request_fields"] = (
+            additional_model_request_fields
+        )
+
+    return ChatBedrockConverse(**converse_kwargs)
 
 
 def init_embedding_model(
