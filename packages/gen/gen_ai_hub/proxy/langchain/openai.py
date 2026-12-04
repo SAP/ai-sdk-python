@@ -354,10 +354,10 @@ class OpenAIEmbeddings(ProxyOpenAI, OpenAIEmbeddings_):
 def init_chat_model(
     proxy_client: BaseProxyClient,
     deployment: BaseDeployment,
-    temperature: float = 0.0,
-    max_tokens: int = 256,
+    temperature: Optional[float] = None,
+    max_tokens: Optional[int] = None,
     top_k: Optional[int] = None,
-    top_p: float = 1.0,
+    top_p: Optional[float] = None,
 ):
     """Initialize the ChatOpenAI model.
 
@@ -365,23 +365,27 @@ def init_chat_model(
     :type proxy_client: BaseProxyClient
     :param deployment: the deployment
     :type deployment: BaseDeployment
-    :param temperature: the temperature, defaults to 0.0
-    :type temperature: float, optional
-    :param max_tokens: the maximum tokens, defaults to 256
-    :type max_tokens: int, optional
-    :param top_k: the top k, defaults to None
+    :param temperature: the temperature; if None, the model default is used
+    :type temperature: Optional[float], optional
+    :param max_tokens: the maximum tokens; if None, the model default is used
+    :type max_tokens: Optional[int], optional
+    :param top_k: the top k; if None, the model default is used
     :type top_k: Optional[int], optional
-    :param top_p: the top p, defaults to 1.0
-    :type top_p: float, optional
+    :param top_p: the top p; if None, the model default is used
+    :type top_p: Optional[float], optional
     :return: the ChatOpenAI model
     :rtype: ChatOpenAI
     """
+    model_kwargs = {
+        "temperature": temperature,
+        "max_tokens": max_tokens,
+        "top_p": top_p,
+    }
+    model_kwargs = {k: v for k, v in model_kwargs.items() if v is not None}
     return ChatOpenAI(
         deployment_id=deployment.deployment_id,
         proxy_client=proxy_client,
-        temperature=temperature,
-        max_tokens=max_tokens,
-        top_p=top_p,
+        **model_kwargs,
     )
 
 

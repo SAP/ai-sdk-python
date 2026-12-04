@@ -8,7 +8,6 @@ from langchain_core.language_models import BaseLanguageModel
 
 from gen_ai_hub.proxy.core import get_proxy_client
 from gen_ai_hub.proxy.core.base import BaseDeployment, BaseProxyClient
-from gen_ai_hub.proxy.langchain import amazon, google_genai, openai
 
 
 def default_f_select_deployment(
@@ -81,16 +80,22 @@ def _init_custom_model(
 
 def _get_init_func(model_name: str, model_type: ModelType):
     if any(model_name.startswith(prefix) for prefix in ["amazon", "anthropic"]):
+        from . import amazon
+
         if model_type == ModelType.EMBEDDINGS:
             return amazon.init_embedding_model
         else:
-            return amazon.init_chat_model
+            return amazon.init_chat_converse_model
     elif any(model_name.startswith(prefix) for prefix in ["google", "gemini"]):
+        from . import google_genai
+
         if model_type == ModelType.EMBEDDINGS:
             return google_genai.init_embedding_model
         else:
             return google_genai.init_chat_model
     else:
+        from . import openai
+
         if model_type == ModelType.EMBEDDINGS:
             return openai.init_embedding_model
         else:
@@ -128,10 +133,10 @@ def _init_model(
 def init_llm(
     *args,
     proxy_client: Optional[BaseProxyClient] = None,
-    temperature: float = 0.0,
-    max_tokens: int = 256,
+    temperature: Optional[float] = None,
+    max_tokens: Optional[int] = None,
     top_k: Optional[int] = None,
-    top_p: float = 1.0,
+    top_p: Optional[float] = None,
     init_func: Optional[Callable] = None,
     model_id: Optional[str] = "",
     **kwargs,
@@ -141,14 +146,18 @@ def init_llm(
 
     :param proxy_client: The proxy client to use for the model (optional)
     :type proxy_client: ProxyClient
-    :param temperature: The temperature parameter for model generation (default: 0.0)
-    :type temperature: float
-    :param max_tokens: The maximum number of tokens to generate (default: 256)
-    :type max_tokens: int
-    :param top_k: The top-k parameter for model generation (optional)
-    :type top_k: int
-    :param top_p: The top-p parameter for model generation (default: 1.0)
-    :type top_p: float
+    :param temperature: The temperature parameter for model generation. If None, the
+                        model's own default is used (optional)
+    :type temperature: Optional[float]
+    :param max_tokens: The maximum number of tokens to generate. If None, the model's
+                       own default is used (optional)
+    :type max_tokens: Optional[int]
+    :param top_k: The top-k parameter for model generation. If None, the model's own
+                  default is used (optional)
+    :type top_k: Optional[int]
+    :param top_p: The top-p parameter for model generation. If None, the model's own
+                  default is used (optional)
+    :type top_p: Optional[float]
     :param init_func: Function to call for initializing the model, optional
     :type init_func: Callable
     :param model_id: id of the Amazon Bedrock model, needed in case a custom Amazon Bedrock model is being
