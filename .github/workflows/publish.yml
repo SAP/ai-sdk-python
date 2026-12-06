@@ -81,7 +81,7 @@ jobs:
           echo "package=${PACKAGE}" >> "$GITHUB_OUTPUT"
 
       - name: Setup
-        uses: SAP/ai-sdk-python/.github/actions/setup@main
+        uses: SAP/ai-sdk-python/.github/actions/setup@893de42c25b2ab6fe580961586b4fe552a2b145c # main
         with:
           ref: ${{ github.event.release.tag_name }}
 
