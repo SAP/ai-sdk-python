@@ -462,6 +462,7 @@ class TestContentFilter(OrchestrationServiceTestBase):
             self.assertIn("reasoning", input_data[category])
 
 
+@retry_on_429_or_503_class()
 class TestContentFilterBackwardCompatibility(OrchestrationServiceTestBase):
     def setUp(self):
         super().setUp()
