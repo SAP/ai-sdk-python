@@ -158,9 +158,9 @@ class TestAmazonLLM(TestCaseBedrockSetupMixin, unittest.TestCase):
         self.assertEqual(mountain.country, "Japan")
         self.assertAlmostEqual(mountain.height_in_meters, 3776, delta=100)
 
-    def test_opus_rejects_temperature(self, model=CLAUDE_4_8_OPUS_TEST_MODEL):
-        # Claude Opus 4.8 no longer accepts `temperature`; a real request that
-        # carries it is rejected by Bedrock, while omitting it (None) succeeds.
+    def test_claude_4_8_opus(
+        self, model=CLAUDE_4_8_OPUS_TEST_MODEL
+    ):
         with self.subTest(model=model, temperature="set"):
             chat_model = ChatBedrockConverse(
                 model_name=model, temperature=0.5, proxy_client=self.proxy_client
@@ -175,11 +175,9 @@ class TestAmazonLLM(TestCaseBedrockSetupMixin, unittest.TestCase):
             response = chat_model.invoke([HumanMessage(content="Say hello.")])
             self.assertIsInstance(response, AIMessage)
 
-    def test_sonnet_rejects_temperature_and_top_p_together(
+    def test_claude_4_6_sonnet(
         self, model=CLAUDE_4_6_SONNET_TEST_MODEL
     ):
-        # Claude Sonnet 4.6 accepts either `temperature` or `top_p`, but a real
-        # request carrying both is rejected by Bedrock. Passing only one succeeds.
         with self.subTest(model=model, params="both"):
             chat_model = ChatBedrockConverse(
                 model_name=model,

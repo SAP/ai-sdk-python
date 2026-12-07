@@ -209,8 +209,8 @@ def _build_bedrock_model_kwargs(
     else:
         if top_k is not None:
             logging.warning(
-                "Top-k is not supported for Amazon Bedrock models. "
-                "Ignoring top-k value."
+                "Top_k is not supported for Amazon Bedrock model. "
+                "Ignoring top_k value."
             )
         params = {
             "temperature": temperature,
@@ -343,7 +343,18 @@ def init_chat_converse_model(
     converse_kwargs = {k: v for k, v in converse_kwargs.items() if v is not None}
 
     if top_k is not None:
-        converse_kwargs["additional_model_request_fields"] = {"top_k": top_k}
+        model_name = deployment.model_name
+        if model_name.startswith("anthropic"):
+            converse_kwargs["additional_model_request_fields"] = {"top_k": top_k}
+        elif model_name.startswith("amazon--nova"):
+            converse_kwargs["additional_model_request_fields"] = {
+                "inferenceConfig": {"topK": top_k}
+            }
+        else:
+            logging.warning(
+                "top_k is not supported for this Amazon Bedrock model; "
+                "ignoring top_k value."
+            )
 
     return ChatBedrockConverse(**converse_kwargs)
 

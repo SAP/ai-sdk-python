@@ -177,7 +177,7 @@ class TestBuildBedrockModelKwargs(unittest.TestCase):
 
     def test_titan_uses_camelcase_names(self):
         model_kwargs = _build_bedrock_model_kwargs(
-            deployment=_StubDeployment("amazon--nova-premier"),
+            deployment=_StubDeployment("amazon--titan-text-express"),
             temperature=0.5,
             max_tokens=100,
             top_k=None,
@@ -195,10 +195,10 @@ class TestBuildBedrockModelKwargs(unittest.TestCase):
             },
         )
 
-    def test_titan_ignores_top_k(self):
+    def test_titan_ignores_top_k_with_warning(self):
         with self.assertLogs(level="WARNING"):
             model_kwargs = _build_bedrock_model_kwargs(
-                deployment=_StubDeployment("amazon--nova-premier"),
+                deployment=_StubDeployment("amazon--titan-text-express"),
                 temperature=None,
                 max_tokens=None,
                 top_k=10,
@@ -206,7 +206,6 @@ class TestBuildBedrockModelKwargs(unittest.TestCase):
                 stop_sequences=None,
                 config=None,
             )
-        self.assertNotIn("topK", model_kwargs)
         self.assertEqual(model_kwargs, {})
 
 
@@ -230,9 +229,23 @@ class TestInitChatConverseModel(unittest.TestCase):
     def test_returns_converse_model(self):
         self.assertIsInstance(self._init(), ChatBedrockConverse)
 
-    def test_top_k_goes_to_additional_model_request_fields(self):
+    def test_nova_top_k_goes_to_nested_inference_config(self):
         chat_model = self._init(top_k=10)
-        self.assertEqual(chat_model.additional_model_request_fields, {"top_k": 10})
+        self.assertEqual(
+            chat_model.additional_model_request_fields,
+            {"inferenceConfig": {"topK": 10}},
+        )
+
+    def test_titan_ignores_top_k_with_warning(self):
+        with self.assertLogs(level="WARNING"):
+            chat_model = init_chat_converse_model(
+                self.proxy_client,
+                deployment=self.proxy_client.select_deployment(
+                    model_name="amazon--titan-embed-text"
+                ),
+                top_k=10,
+            )
+        self.assertFalse(chat_model.additional_model_request_fields)
 
     def test_top_level_params_are_set(self):
         chat_model = self._init(temperature=0.5, max_tokens=100, top_p=0.9)

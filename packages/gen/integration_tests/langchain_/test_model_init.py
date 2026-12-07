@@ -13,9 +13,9 @@ from gen_ai_hub.proxy.langchain.init_models import (
 from integration_tests.constants import (
     OPENAI_GPT_4O_MINI_TEST_MODEL,
     AMAZON_TITAN_EMBEDDING_TEST_MODEL,
+    AMAZON_NOVA_MICRO_TEST_MODEL,
     OPENAI_EMBEDDING_TEST_MODEL,
     GEMINI_3_8_FLASH_TEST_MODEL,
-    CLAUDE_4_6_SONNET_TEST_MODEL,
     CLAUDE_4_8_OPUS_TEST_MODEL,
 )
 from integration_tests.setup_aicore import TestCaseAICoreSetupMixin
@@ -31,6 +31,7 @@ class TestInitModels(TestCaseAICoreSetupMixin, unittest.TestCase):
             GEMINI_3_8_FLASH_TEST_MODEL,
             OPENAI_GPT_4O_MINI_TEST_MODEL,
             CLAUDE_4_8_OPUS_TEST_MODEL,
+            AMAZON_NOVA_MICRO_TEST_MODEL,
         ]
         for model in models:
             try:
@@ -83,6 +84,7 @@ class TestInitModels(TestCaseAICoreSetupMixin, unittest.TestCase):
                 GEMINI_3_8_FLASH_TEST_MODEL,
                 OPENAI_GPT_4O_MINI_TEST_MODEL,
                 CLAUDE_4_8_OPUS_TEST_MODEL,
+                AMAZON_NOVA_MICRO_TEST_MODEL,
             ],
             model_type=ModelType.LLM,
             init_model=init_llm,
