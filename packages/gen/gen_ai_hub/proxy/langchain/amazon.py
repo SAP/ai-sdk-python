@@ -327,7 +327,7 @@ def init_chat_converse_model(
     :return: the initialized chat model
     :rtype: ChatBedrockConverse
     """
-    
+
     converse_kwargs: Dict[str, Any] = {
         "model_name": deployment.model_name,
         "model_id": model_id,
@@ -342,8 +342,6 @@ def init_chat_converse_model(
     # Drop params left as None so the model's own defaults are used.
     converse_kwargs = {k: v for k, v in converse_kwargs.items() if v is not None}
 
-    # top_k is not a top-level Converse field; it is passed through
-    # additional_model_request_fields instead.
     if top_k is not None:
         converse_kwargs["additional_model_request_fields"] = {"top_k": top_k}
 

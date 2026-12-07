@@ -30,7 +30,7 @@ class TestInitModels(TestCaseAICoreSetupMixin, unittest.TestCase):
         models = [
             GEMINI_3_8_FLASH_TEST_MODEL,
             OPENAI_GPT_4O_MINI_TEST_MODEL,
-            CLAUDE_4_8_OPUS_TEST_MODEL
+            CLAUDE_4_8_OPUS_TEST_MODEL,
         ]
         for model in models:
             try:
@@ -82,7 +82,7 @@ class TestInitModels(TestCaseAICoreSetupMixin, unittest.TestCase):
             models=[
                 GEMINI_3_8_FLASH_TEST_MODEL,
                 OPENAI_GPT_4O_MINI_TEST_MODEL,
-                CLAUDE_4_8_OPUS_TEST_MODEL
+                CLAUDE_4_8_OPUS_TEST_MODEL,
             ],
             model_type=ModelType.LLM,
             init_model=init_llm,

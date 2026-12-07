@@ -232,9 +232,7 @@ class TestInitChatConverseModel(unittest.TestCase):
 
     def test_top_k_goes_to_additional_model_request_fields(self):
         chat_model = self._init(top_k=10)
-        self.assertEqual(
-            chat_model.additional_model_request_fields, {"top_k": 10}
-        )
+        self.assertEqual(chat_model.additional_model_request_fields, {"top_k": 10})
 
     def test_top_level_params_are_set(self):
         chat_model = self._init(temperature=0.5, max_tokens=100, top_p=0.9)

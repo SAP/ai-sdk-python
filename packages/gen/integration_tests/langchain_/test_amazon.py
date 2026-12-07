@@ -163,17 +163,14 @@ class TestAmazonLLM(TestCaseBedrockSetupMixin, unittest.TestCase):
         # carries it is rejected by Bedrock, while omitting it (None) succeeds.
         with self.subTest(model=model, temperature="set"):
             chat_model = ChatBedrockConverse(
-                model_name=model,
-                temperature=0.5,
-                proxy_client=self.proxy_client,
+                model_name=model, temperature=0.5, proxy_client=self.proxy_client
             )
             with self.assertRaises(Exception):
                 chat_model.invoke([HumanMessage(content="Say hello.")])
 
         with self.subTest(model=model, temperature="None"):
             chat_model = ChatBedrockConverse(
-                model_name=model,
-                proxy_client=self.proxy_client,
+                model_name=model, proxy_client=self.proxy_client
             )
             response = chat_model.invoke([HumanMessage(content="Say hello.")])
             self.assertIsInstance(response, AIMessage)
@@ -195,9 +192,7 @@ class TestAmazonLLM(TestCaseBedrockSetupMixin, unittest.TestCase):
 
         with self.subTest(model=model, params="temperature only"):
             chat_model = ChatBedrockConverse(
-                model_name=model,
-                temperature=0.5,
-                proxy_client=self.proxy_client,
+                model_name=model, temperature=0.5, proxy_client=self.proxy_client
             )
             response = chat_model.invoke([HumanMessage(content="Say hello.")])
             self.assertIsInstance(response, AIMessage)
