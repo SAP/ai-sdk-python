@@ -76,6 +76,7 @@ def _init_custom_model(
         deployment = default_f_select_deployment(
             proxy_client, **model_identification_kwargs
         )
+    model_kwargs = {k: v for k, v in model_kwargs.items() if v is not None}
     return init_func(proxy_client=proxy_client, deployment=deployment, **model_kwargs)
 
 
