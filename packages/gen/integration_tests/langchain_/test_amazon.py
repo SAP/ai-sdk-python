@@ -22,6 +22,8 @@ from integration_tests.constants import (
     CLAUDE_4_5_SONNET_TEST_MODEL,
     AMAZON_NOVA_MICRO_TEST_MODEL,
     CLAUDE_4_5_HAIKU_TEST_MODEL,
+    CLAUDE_4_6_SONNET_TEST_MODEL,
+    CLAUDE_4_8_OPUS_TEST_MODEL,
 )
 from integration_tests.setup_aicore import TestCaseBedrockSetupMixin
 
@@ -59,6 +61,19 @@ class TestAmazonLLM(TestCaseBedrockSetupMixin, unittest.TestCase):
             chain = LLMChain(llm=chat_model, prompt=chat_prompt)
             response = chain.invoke("I love programming")
             self.assertIsInstance(response["text"], str)
+
+    def test_invoke_with_top_k(self, model=CLAUDE_4_5_SONNET_TEST_MODEL):
+        # The Bedrock Invoke API accepts top_k for Anthropic Claude models.
+        with self.subTest(model=model):
+            chat_model = ChatBedrock(
+                model_name=model,
+                model_kwargs={"temperature": 0.0, "top_k": 10},
+                proxy_client=self.proxy_client,
+            )
+            response = chat_model.invoke(
+                [HumanMessage(content="Say hello in one word.")]
+            )
+            self.assertIsInstance(response, AIMessage)
 
     def test_converse(self, model=AMAZON_NOVA_MICRO_TEST_MODEL):
         with self.subTest(model=model):
@@ -142,6 +157,50 @@ class TestAmazonLLM(TestCaseBedrockSetupMixin, unittest.TestCase):
         self.assertIn("Fuji", mountain.name)
         self.assertEqual(mountain.country, "Japan")
         self.assertAlmostEqual(mountain.height_in_meters, 3776, delta=100)
+
+    def test_opus_rejects_temperature(self, model=CLAUDE_4_8_OPUS_TEST_MODEL):
+        # Claude Opus 4.8 no longer accepts `temperature`; a real request that
+        # carries it is rejected by Bedrock, while omitting it (None) succeeds.
+        with self.subTest(model=model, temperature="set"):
+            chat_model = ChatBedrockConverse(
+                model_name=model,
+                temperature=0.5,
+                proxy_client=self.proxy_client,
+            )
+            with self.assertRaises(Exception):
+                chat_model.invoke([HumanMessage(content="Say hello.")])
+
+        with self.subTest(model=model, temperature="None"):
+            chat_model = ChatBedrockConverse(
+                model_name=model,
+                proxy_client=self.proxy_client,
+            )
+            response = chat_model.invoke([HumanMessage(content="Say hello.")])
+            self.assertIsInstance(response, AIMessage)
+
+    def test_sonnet_rejects_temperature_and_top_p_together(
+        self, model=CLAUDE_4_6_SONNET_TEST_MODEL
+    ):
+        # Claude Sonnet 4.6 accepts either `temperature` or `top_p`, but a real
+        # request carrying both is rejected by Bedrock. Passing only one succeeds.
+        with self.subTest(model=model, params="both"):
+            chat_model = ChatBedrockConverse(
+                model_name=model,
+                temperature=0.5,
+                top_p=0.9,
+                proxy_client=self.proxy_client,
+            )
+            with self.assertRaises(Exception):
+                chat_model.invoke([HumanMessage(content="Say hello.")])
+
+        with self.subTest(model=model, params="temperature only"):
+            chat_model = ChatBedrockConverse(
+                model_name=model,
+                temperature=0.5,
+                proxy_client=self.proxy_client,
+            )
+            response = chat_model.invoke([HumanMessage(content="Say hello.")])
+            self.assertIsInstance(response, AIMessage)
 
 
 @pytest.mark.bedrock

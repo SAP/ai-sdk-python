@@ -14,6 +14,8 @@ from gen_ai_hub.proxy.langchain.amazon import (
     BedrockEmbeddings,
     ChatBedrock,
     ChatBedrockConverse,
+    _build_bedrock_model_kwargs,
+    init_chat_converse_model,
     init_chat_model,
 )
 from tests.mock import (
@@ -136,3 +138,110 @@ class TestAmazonLangchain(unittest.TestCase):
             chat_model.client.meta.config.connect_timeout == 59,
             "Connect Timeout not applied",
         )
+
+
+class _StubDeployment:
+    """Minimal stand-in for Deployment. _build_bedrock_model_kwargs only reads model_name."""
+
+    def __init__(self, model_name):
+        self.model_name = model_name
+
+
+class TestBuildBedrockModelKwargs(unittest.TestCase):
+    def test_anthropic_keeps_native_parameter_names(self):
+        model_kwargs = _build_bedrock_model_kwargs(
+            deployment=_StubDeployment("anthropic--claude-4.5-sonnet"),
+            temperature=0.5,
+            max_tokens=100,
+            top_k=10,
+            top_p=0.9,
+            stop_sequences=None,
+            config=None,
+        )
+        self.assertEqual(
+            model_kwargs,
+            {"temperature": 0.5, "top_k": 10, "top_p": 0.9, "max_tokens": 100},
+        )
+
+    def test_none_values_are_dropped(self):
+        model_kwargs = _build_bedrock_model_kwargs(
+            deployment=_StubDeployment("anthropic--claude-4.5-sonnet"),
+            temperature=0.5,
+            max_tokens=None,
+            top_k=None,
+            top_p=None,
+            stop_sequences=None,
+            config=None,
+        )
+        self.assertEqual(model_kwargs, {"temperature": 0.5})
+
+    def test_titan_uses_camelcase_names(self):
+        model_kwargs = _build_bedrock_model_kwargs(
+            deployment=_StubDeployment("amazon--nova-premier"),
+            temperature=0.5,
+            max_tokens=100,
+            top_k=None,
+            top_p=0.9,
+            stop_sequences=["abc"],
+            config=None,
+        )
+        self.assertEqual(
+            model_kwargs,
+            {
+                "temperature": 0.5,
+                "topP": 0.9,
+                "maxTokenCount": 100,
+                "stopSequences": ["abc"],
+            },
+        )
+
+    def test_titan_ignores_top_k(self):
+        with self.assertLogs(level="WARNING"):
+            model_kwargs = _build_bedrock_model_kwargs(
+                deployment=_StubDeployment("amazon--nova-premier"),
+                temperature=None,
+                max_tokens=None,
+                top_k=10,
+                top_p=None,
+                stop_sequences=None,
+                config=None,
+            )
+        self.assertNotIn("topK", model_kwargs)
+        self.assertEqual(model_kwargs, {})
+
+
+class TestInitChatConverseModel(unittest.TestCase):
+    """init_llm routes amazon/anthropic LLMs through init_chat_converse_model
+    (the Converse API / ChatBedrockConverse)."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.proxy_client = get_mocked_ai_core_client()
+
+    def _init(self, **kwargs):
+        return init_chat_converse_model(
+            self.proxy_client,
+            deployment=self.proxy_client.select_deployment(
+                model_name="amazon--nova-premier"
+            ),
+            **kwargs,
+        )
+
+    def test_returns_converse_model(self):
+        self.assertIsInstance(self._init(), ChatBedrockConverse)
+
+    def test_top_k_goes_to_additional_model_request_fields(self):
+        chat_model = self._init(top_k=10)
+        self.assertEqual(
+            chat_model.additional_model_request_fields, {"top_k": 10}
+        )
+
+    def test_top_level_params_are_set(self):
+        chat_model = self._init(temperature=0.5, max_tokens=100, top_p=0.9)
+        self.assertEqual(chat_model.temperature, 0.5)
+        self.assertEqual(chat_model.max_tokens, 100)
+        self.assertEqual(chat_model.top_p, 0.9)
+
+    def test_none_params_leave_additional_fields_empty(self):
+        chat_model = self._init(temperature=0.5)
+        self.assertFalse(chat_model.additional_model_request_fields)

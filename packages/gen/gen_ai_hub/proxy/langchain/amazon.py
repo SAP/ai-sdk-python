@@ -195,39 +195,34 @@ def _build_bedrock_model_kwargs(
     config: Optional[Config],
 ) -> Dict[str, Any]:
     """Builds the model_kwargs dictionary for Bedrock models."""
-    model_kwargs = {}
-
     is_anthropic = deployment.model_name.startswith("anthropic")
 
-    if temperature is not None:
-        model_kwargs["temperature"] = temperature
-
-    if config:
-        model_kwargs["config"] = config
-
     if is_anthropic:
-        # The Bedrock Invoke API supports top_k for Anthropic Claude models.
-        if top_k is not None:
-            model_kwargs["top_k"] = top_k
-        if top_p is not None:
-            model_kwargs["top_p"] = top_p
-        if max_tokens is not None:
-            model_kwargs["max_tokens"] = max_tokens
-    else:  # Assuming Amazon bedrock models otherwise
-        # Amazon Titan/Nova text-generation config has no top_k parameter.
+        # The Bedrock Invoke API uses the native Anthropic parameter names and
+        # supports top_k for Claude models.
+        params = {
+            "temperature": temperature,
+            "top_k": top_k,
+            "top_p": top_p,
+            "max_tokens": max_tokens,
+        }
+    else:
         if top_k is not None:
             logging.warning(
                 "Top-k is not supported for Amazon Bedrock models. "
                 "Ignoring top-k value."
             )
-        if max_tokens is not None:
-            model_kwargs["maxTokenCount"] = max_tokens
-        if top_p is not None:
-            model_kwargs["topP"] = top_p
-        if stop_sequences:
-            model_kwargs["stopSequences"] = stop_sequences
+        params = {
+            "temperature": temperature,
+            "topP": top_p,
+            "maxTokenCount": max_tokens,
+            "stopSequences": stop_sequences or None,
+        }
 
-    return model_kwargs
+    if config is not None:
+        params["config"] = config
+
+    return {k: v for k, v in params.items() if v is not None}
 
 
 def init_chat_model(
@@ -333,10 +328,6 @@ def init_chat_converse_model(
     :rtype: ChatBedrockConverse
     """
     
-    additional_model_request_fields = {}
-    if top_k is not None:
-        additional_model_request_fields["top_k"] = top_k
-
     converse_kwargs: Dict[str, Any] = {
         "model_name": deployment.model_name,
         "model_id": model_id,
@@ -344,17 +335,17 @@ def init_chat_converse_model(
         "proxy_client": proxy_client,
         "stop_sequences": stop_sequences,
         "config": config,
+        "max_tokens": max_tokens,
+        "temperature": temperature,
+        "top_p": top_p,
     }
-    if max_tokens is not None:
-        converse_kwargs["max_tokens"] = max_tokens
-    if temperature is not None:
-        converse_kwargs["temperature"] = temperature
-    if top_p is not None:
-        converse_kwargs["top_p"] = top_p
-    if additional_model_request_fields:
-        converse_kwargs["additional_model_request_fields"] = (
-            additional_model_request_fields
-        )
+    # Drop params left as None so the model's own defaults are used.
+    converse_kwargs = {k: v for k, v in converse_kwargs.items() if v is not None}
+
+    # top_k is not a top-level Converse field; it is passed through
+    # additional_model_request_fields instead.
+    if top_k is not None:
+        converse_kwargs["additional_model_request_fields"] = {"top_k": top_k}
 
     return ChatBedrockConverse(**converse_kwargs)
 
