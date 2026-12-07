@@ -82,12 +82,6 @@ def _supports_temperature(model_name: str) -> bool:
     )
 
 
-def _filter_temperature(model_name: str, kwargs: dict) -> None:
-    """Drop ``temperature`` for models that reject it."""
-    if not _supports_temperature(model_name):
-        kwargs.pop("temperature", None)
-
-
 ResponseFormatT = TypeVar("ResponseFormatT")
 _current_deployment = contextvars.ContextVar("current_deployment")
 
@@ -394,7 +388,8 @@ class ChatCompletions(ChatCompletions_):
         )
         deployment = proxy_client.select_deployment(**model_identification)
         model_name = deployment.model_name or "???"
-        _filter_temperature(model_name, kwargs)
+        if not self.supports_temperature(model_name):
+            kwargs.pop("temperature", None)
         # Cohere models do not support the 'n' and 'max_completion_tokens' parameters
         if model_name and re.search(COHERE_MODEL_PATTERN, model_name):
             kwargs.pop("n", None)
@@ -556,7 +551,8 @@ class Responses(Responses_):
         )
         deployment = proxy_client.select_deployment(**model_identification)
         model_name = deployment.model_name or "???"
-        _filter_temperature(model_name, kwargs)
+        if not self.supports_temperature(model_name):
+            kwargs.pop("temperature", None)
         # The Responses API never supports the Chat Completions 'n' parameter.
         kwargs.pop("n", None)
         if model_name and re.search(COHERE_MODEL_PATTERN, model_name):
@@ -725,7 +721,8 @@ class AsyncChatCompletions(AsyncChatCompletions_):
         deployment = proxy_client.select_deployment(**model_identification)
         model_name = deployment.model_name or "???"
 
-        _filter_temperature(model_name, kwargs)
+        if not self.supports_temperature(model_name):
+            kwargs.pop("temperature", None)
         # Cohere models do not support the 'n' and 'max_completion_tokens' parameters
         if model_name and re.search(COHERE_MODEL_PATTERN, model_name):
             kwargs.pop("n", None)
@@ -890,7 +887,8 @@ class AsyncResponses(AsyncResponses_):
         )
         deployment = proxy_client.select_deployment(**model_identification)
         model_name = deployment.model_name or "???"
-        _filter_temperature(model_name, kwargs)
+        if not self.supports_temperature(model_name):
+            kwargs.pop("temperature", None)
         # The Responses API never supports the Chat Completions 'n' parameter.
         kwargs.pop("n", None)
         if model_name and re.search(COHERE_MODEL_PATTERN, model_name):
@@ -1015,6 +1013,7 @@ class AsyncResponses(AsyncResponses_):
         :rtype: bool
         """
         return _supports_temperature(model_name)
+
 
 class OpenAIWithRawResponse:
     """
