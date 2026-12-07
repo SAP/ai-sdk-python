@@ -209,8 +209,7 @@ def _build_bedrock_model_kwargs(
     else:
         if top_k is not None:
             logging.warning(
-                "Top_k is not supported for Amazon Bedrock model. "
-                "Ignoring top_k value."
+                "Top_k is not supported for Amazon Bedrock model. Ignoring top_k value."
             )
         params = {
             "temperature": temperature,
