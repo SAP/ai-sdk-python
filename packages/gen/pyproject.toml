@@ -44,7 +44,7 @@ dependencies = [
     "langcodes~=3.5.1",
     "pandas>=2.2.0",
     "langchain~=1.5.2",
-    "langchain-classic~=1.0.0",
+    "langchain-classic~=1.1.0",
     "langchain-openai~=1.8.5",
 ]
 
@@ -85,7 +85,7 @@ exclude = ["*test*"]
 [tool.commitizen]
 name = "cz_customize"
 tag_format = "gen-v${version}"
-ignored_tag_formats = ["*-v${version}"]
+ignored_tag_formats = ["base-v${version}", "core-v${version}"]
 version_provider = "pep621"
 changelog_file = "RELEASE_NOTES.md"
 

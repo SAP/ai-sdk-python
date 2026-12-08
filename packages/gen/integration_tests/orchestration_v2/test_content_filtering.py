@@ -1,4 +1,5 @@
 from gen_ai_hub.orchestration_v2.exceptions import OrchestrationError
+import unittest
 from gen_ai_hub.orchestration_v2.models.azure_content_filter import (
     AzureThreshold,
     AzureContentFilter,
@@ -258,6 +259,7 @@ class TestContentFilter(OrchestrationServiceTestBase):
         with self.assertRaises(OrchestrationError):
             self.service.run(config=config)
 
+    @unittest.skip("Skipped: Granite Guardian 4.1 service rate limit (429)")
     def test_valid_input_filtering_with_granite_guardian(self):
         content_filter = GraniteGuardian41Filter(
             categories=GraniteGuardian41Categories(harm=True)
@@ -278,6 +280,7 @@ class TestContentFilter(OrchestrationServiceTestBase):
         self.assertIsNone(response.intermediate_results.output_filtering)
         self.assertIsNotNone(response.final_result.model)
 
+    @unittest.skip("Skipped: Granite Guardian 4.1 service rate limit (429)")
     def test_valid_output_filtering_with_granite_guardian(self):
         content_filter = GraniteGuardian41Filter(
             categories=GraniteGuardian41Categories(harm=True)
@@ -298,6 +301,7 @@ class TestContentFilter(OrchestrationServiceTestBase):
         self.assertIsNotNone(response.intermediate_results.output_filtering)
         self.assertIsNotNone(response.final_result.model)
 
+    @unittest.skip("Skipped: Granite Guardian 4.1 service rate limit (429)")
     def test_valid_input_and_output_filtering_with_granite_guardian(self):
         content_filter = GraniteGuardian41Filter(
             categories=GraniteGuardian41Categories(harm=True)
@@ -369,6 +373,7 @@ class TestContentFilter(OrchestrationServiceTestBase):
         with self.assertRaises(OrchestrationError):
             self.service.run(config=config)
 
+    @unittest.skip("Skipped: Granite Guardian 4.1 service rate limit (429)")
     def test_valid_input_and_output_filtering_with_granite_guardian_with_reasoning(
         self,
     ):
@@ -427,6 +432,7 @@ class TestContentFilter(OrchestrationServiceTestBase):
         with self.assertRaises(OrchestrationError):
             self.service.run(config=config)
 
+    @unittest.skip("Skipped: Granite Guardian 4.1 service rate limit (429)")
     def test_valid_input_and_output_filtering_with_granite_guardian_multiple_categories_with_reasoning(
         self,
     ):
@@ -621,6 +627,7 @@ class TestContentFilterBackwardCompatibility(OrchestrationServiceTestBase):
         with self.assertRaises(OrchestrationError):
             self.service.run(config=config)
 
+    @unittest.skip("Skipped: Granite Guardian 4.1 service rate limit (429)")
     def test_valid_input_and_output_filtering_with_granite_guardian(self):
         content_filter = GraniteGuardian41Filter(
             categories=GraniteGuardian41Categories(harm=True)

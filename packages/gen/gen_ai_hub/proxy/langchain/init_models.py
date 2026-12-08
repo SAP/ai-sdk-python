@@ -8,7 +8,6 @@ from langchain_core.language_models import BaseLanguageModel
 
 from gen_ai_hub.proxy.core import get_proxy_client
 from gen_ai_hub.proxy.core.base import BaseDeployment, BaseProxyClient
-from gen_ai_hub.proxy.langchain import amazon, google_genai, openai
 
 
 def default_f_select_deployment(
@@ -82,16 +81,22 @@ def _init_custom_model(
 
 def _get_init_func(model_name: str, model_type: ModelType):
     if any(model_name.startswith(prefix) for prefix in ["amazon", "anthropic"]):
+        from . import amazon
+
         if model_type == ModelType.EMBEDDINGS:
             return amazon.init_embedding_model
         else:
             return amazon.init_chat_converse_model
     elif any(model_name.startswith(prefix) for prefix in ["google", "gemini"]):
+        from . import google_genai
+
         if model_type == ModelType.EMBEDDINGS:
             return google_genai.init_embedding_model
         else:
             return google_genai.init_chat_model
     else:
+        from . import openai
+
         if model_type == ModelType.EMBEDDINGS:
             return openai.init_embedding_model
         else:
