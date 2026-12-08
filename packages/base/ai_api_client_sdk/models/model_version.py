@@ -50,7 +50,7 @@ class ModelVersion:
         self.name: str = name
         self.is_latest: bool = is_latest
         self.deprecated: bool = deprecated
-        self.retirement_date: Optional[str] = retirement_date
+        self.retirement_date: Optional[datetime] = retirement_date
         self.context_length: Optional[int] = context_length
         self.input_types: Optional[List[str]] = input_types
         self.capabilities: Optional[List[str]] = capabilities
