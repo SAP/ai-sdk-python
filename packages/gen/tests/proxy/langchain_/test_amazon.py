@@ -139,6 +139,22 @@ class TestAmazonLangchain(unittest.TestCase):
             "Connect Timeout not applied",
         )
 
+    def test_init_chat_model_config_reaches_client(self):
+        # Invoke path: botocore Config must be applied to the boto client and
+        # must not leak into model_kwargs (which is sent to the AWS API).
+        boto_config = Config(connect_timeout=59, read_timeout=299)
+        chat_model = init_chat_model(
+            self.proxy_client,
+            deployment=self.proxy_client.select_deployment(
+                model_name="amazon--nova-premier"
+            ),
+            temperature=0.5,
+            config=boto_config,
+        )
+        self.assertEqual(chat_model.client.meta.config.read_timeout, 299)
+        self.assertEqual(chat_model.client.meta.config.connect_timeout, 59)
+        self.assertNotIn("config", chat_model.model_kwargs or {})
+
 
 class _StubDeployment:
     """Minimal stand-in for Deployment. _build_bedrock_model_kwargs only reads model_name."""
@@ -156,7 +172,6 @@ class TestBuildBedrockModelKwargs(unittest.TestCase):
             top_k=10,
             top_p=0.9,
             stop_sequences=None,
-            config=None,
         )
         self.assertEqual(
             model_kwargs,
@@ -171,7 +186,6 @@ class TestBuildBedrockModelKwargs(unittest.TestCase):
             top_k=None,
             top_p=None,
             stop_sequences=None,
-            config=None,
         )
         self.assertEqual(model_kwargs, {"temperature": 0.5})
 
@@ -183,7 +197,6 @@ class TestBuildBedrockModelKwargs(unittest.TestCase):
             top_k=None,
             top_p=0.9,
             stop_sequences=["abc"],
-            config=None,
         )
         self.assertEqual(
             model_kwargs,
@@ -204,7 +217,6 @@ class TestBuildBedrockModelKwargs(unittest.TestCase):
                 top_k=10,
                 top_p=None,
                 stop_sequences=None,
-                config=None,
             )
         self.assertEqual(model_kwargs, {})
 
