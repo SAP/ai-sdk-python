@@ -1,6 +1,7 @@
 import uuid
 
 import pytest
+import unittest
 
 from ai_api_client_sdk.models.base_models import BasicModifyRequest
 from ai_api_client_sdk.models.status import Status
@@ -9,6 +10,7 @@ from .ai_api_v2_client_e2e_test_base import AIAPIV2ClientE2ETestBase
 
 
 class TestE2EDeployments(AIAPIV2ClientE2ETestBase):
+    @unittest.skip("Deployments currently fail with a 500 runtime adapter exception")
     def test_deployments(self):
         configuration = self.get_a_configuration(deployable=True)
         n = 1
@@ -109,6 +111,7 @@ class TestE2EDeployments(AIAPIV2ClientE2ETestBase):
         )
         self.assertEqual("01010016", dep_bulk_modify_response.deployments[1].error.code)
 
+    @unittest.skip("Deployments currently fail with a 500 runtime adapter exception")
     def test_deployments_with_ttl(self):
         configuration = self.get_a_configuration(deployable=True)
         ttl = "10h"
