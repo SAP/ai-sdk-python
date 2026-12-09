@@ -1,7 +1,6 @@
 import json
 import os
 import tempfile
-import unittest
 
 from gen_ai_hub.orchestration_v2.models.config import OrchestrationConfig, ModuleConfig
 from gen_ai_hub.orchestration_v2.models.data_masking import (
@@ -168,7 +167,6 @@ class TestDataMasking(OrchestrationServiceTestBase):
         )
         self.assertIsNotNone(response.intermediate_results.input_masking)
 
-    @unittest.skip("Skip until relevant test setup is fixed")
     def test_data_masking_file_input_anonymization(self):
         response = self._run_file_masking(MaskFileInputMethod.ANONYMIZATION)
 
