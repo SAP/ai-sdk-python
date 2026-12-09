@@ -540,7 +540,7 @@ class TestMultimodalTemplating(OrchestrationServiceTestBase):
         self.file_llm = LLMModelDetails(
             name="gemini-3.8-flash",
             version="latest",
-            params={"max_tokens": 50, "temperature": 0.0},
+            params={"max_tokens": 100, "temperature": 0.0},
         )
 
     def test_image_from_url(self):
