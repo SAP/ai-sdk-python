@@ -16,7 +16,7 @@ jobs:
       contents: read
 
     steps:
-      - uses: SAP/ai-sdk-python/.github/actions/setup@893de42c25b2ab6fe580961586b4fe552a2b145c # main
+      - uses: SAP/ai-sdk-python/.github/actions/setup@main
         with:
           fetch-depth: 0
 

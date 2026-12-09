@@ -12,7 +12,7 @@ jobs:
   teardown:
     runs-on: ubuntu-latest
     steps:
-      - uses: SAP/ai-sdk-python/.github/actions/setup@893de42c25b2ab6fe580961586b4fe552a2b145c # main
+      - uses: SAP/ai-sdk-python/.github/actions/setup@main
 
       - name: Tear down integration test environment
         run: bash scripts/teardown-integration-env.sh
