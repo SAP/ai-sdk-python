@@ -181,7 +181,6 @@ class TestDataMasking(OrchestrationServiceTestBase):
 
     def test_data_masking_file_input_skip(self):
         response = self._run_file_masking(MaskFileInputMethod.SKIP)
-        print(response)
         # File inputs are left unmasked, so the model can still read the person name.
         self.assertIn(
             self.pdf_person_name.upper(),
