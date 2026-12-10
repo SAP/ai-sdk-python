@@ -72,7 +72,7 @@ class MockProxyClient(BaseProxyClient):
         return self.deployments[0]
 
     @property
-    def models(self) -> List:
+    def models(self) -> List[Any]:
         return []
 
     @classmethod
