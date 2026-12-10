@@ -22,10 +22,16 @@ from gen_ai_hub.prompt_registry.models.prompt_template import (
     PromptTemplateSubstitutionRequest,
     PromptTemplateSubstitutionResponse,
 )
+from ai_api_client_sdk.models.model import Model
 from gen_ai_hub.proxy.core.base import BaseDeployment, BaseProxyClient
 from gen_ai_hub.proxy.core.proxy_clients import proxy_clients
 
 PREFIX: Final[str] = "MOCK_LLM"
+
+# Minimal Model instance for mocking the /v2/lm/models endpoint
+MOCK_MODEL = Model(
+    executable_id="azure-openai", model="gpt-4o-mini", description="GPT-4o Mini model"
+)
 MOCK_LLM_DEFAULT_HOME: Final[str] = pathlib.Path("~/.mock_llm").expanduser().__str__()
 
 
@@ -64,6 +70,10 @@ class MockProxyClient(BaseProxyClient):
 
     def select_deployment(self) -> MockDeployment:
         return self.deployments[0]
+
+    @property
+    def models(self) -> List[Any]:
+        return []
 
     @classmethod
     def get_home(cls):

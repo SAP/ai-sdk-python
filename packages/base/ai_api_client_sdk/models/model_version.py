@@ -40,8 +40,8 @@ class ModelVersion:
         context_length: Optional[int] = None,
         input_types: Optional[List[str]] = None,
         capabilities: Optional[List[str]] = None,
-        metadata: Optional[Dict[str, str]] = None,
-        cost: Optional[Dict[str, str]] = None,
+        metadata: Optional[List[Dict[str, str]]] = None,
+        cost: Optional[List[Dict[str, str]]] = None,
         suggested_replacements: Optional[List[str]] = None,
         streaming_supported: Optional[bool] = None,
         orchestration_capabilities: Optional[List[str]] = None,
@@ -54,8 +54,8 @@ class ModelVersion:
         self.context_length: Optional[int] = context_length
         self.input_types: Optional[List[str]] = input_types
         self.capabilities: Optional[List[str]] = capabilities
-        self.metadata: Optional[Dict[str, str]] = metadata
-        self.cost: Optional[Dict[str, str]] = cost
+        self.metadata: Optional[List[Dict[str, str]]] = metadata
+        self.cost: Optional[List[Dict[str, str]]] = cost
         self.suggested_replacements: Optional[List[str]] = suggested_replacements
         self.streaming_supported: Optional[bool] = streaming_supported
         self.orchestration_capabilities: Optional[List[str]] = (
