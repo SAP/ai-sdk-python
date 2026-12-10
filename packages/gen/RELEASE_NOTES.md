@@ -1,28 +1,4 @@
 # Release Notes
-## gen-v7.5.1 (2026-12-10)
-
-
-- fix(gen): added model discovery endpoint (#238)
-- * fix(base): sync'ed model class
-- * fix(gen): added model discovery endpoint
-- * fix(gen): added tests + updated base interface
-- * specify model details in mock tests
-- * cached models / rmd model class
-- * change retirement_date str to datetme
-- * fix(gen): proxy base class method type update to List[Any]
-- fix(gen): fix the optional dependency bug (#262)
-- * fix the optional dependency bug
-- * fix the code format
-- fix(gen): update dependency langchain-classic to ~=1.1.0 (#261)
-- Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>
-- fix(gen): Update dependencies (#257)
-- * update zizmor action
-- * update langchain dependency to 1.5.2
-- * update langchain-aws to 1.10.0
-- * update langchain-openai dependency to 1.8.5
-- fix(gen): update dependency google-genai to ~=2.34.0 (#247)
-- Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>
-
 ## gen-v7.5.0 (2026-11-26)
 
 ### Features
