@@ -82,7 +82,7 @@ class TestDataMasking(OrchestrationServiceTestBase):
         self.file_llm = LLMModelDetails(
             name="gemini-3.8-flash",
             version="latest",
-            params={"max_tokens": 100, "temperature": 0.0},
+            params={"max_tokens": 120, "temperature": 0.0},
         )
         self.template = Template(
             template=[
@@ -169,7 +169,6 @@ class TestDataMasking(OrchestrationServiceTestBase):
 
     def test_data_masking_file_input_anonymization(self):
         response = self._run_file_masking(MaskFileInputMethod.ANONYMIZATION)
-
         self.assertIsNotNone(response.intermediate_results.input_masking)
         # The person name in the file is anonymized before reaching the model,
         # so it must not be echoed back in the completion.
@@ -180,7 +179,6 @@ class TestDataMasking(OrchestrationServiceTestBase):
 
     def test_data_masking_file_input_skip(self):
         response = self._run_file_masking(MaskFileInputMethod.SKIP)
-
         # File inputs are left unmasked, so the model can still read the person name.
         self.assertIn(
             self.pdf_person_name.upper(),
