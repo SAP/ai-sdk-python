@@ -192,7 +192,6 @@ def _build_bedrock_model_kwargs(
     top_k: Optional[int],
     top_p: Optional[float],
     stop_sequences: Optional[List[str]],
-    config: Optional[Config],
 ) -> Dict[str, Any]:
     """Builds the model_kwargs dictionary for Bedrock models."""
     is_anthropic = deployment.model_name.startswith("anthropic")
@@ -217,9 +216,6 @@ def _build_bedrock_model_kwargs(
             "maxTokenCount": max_tokens,
             "stopSequences": stop_sequences or None,
         }
-
-    if config is not None:
-        params["config"] = config
 
     return {k: v for k, v in params.items() if v is not None}
 
@@ -270,16 +266,19 @@ def init_chat_model(
         top_k=top_k,
         top_p=top_p,
         stop_sequences=stop_sequences,
-        config=config,
     )
 
-    return ChatBedrock(
-        model_name=deployment.model_name,
-        model_id=model_id,
-        deployment_id=deployment.deployment_id,
-        proxy_client=proxy_client,
-        model_kwargs=model_kwargs,
-    )
+    chat_kwargs: Dict[str, Any] = {
+        "model_name": deployment.model_name,
+        "model_id": model_id,
+        "deployment_id": deployment.deployment_id,
+        "proxy_client": proxy_client,
+        "model_kwargs": model_kwargs,
+    }
+    if config is not None:
+        chat_kwargs["config"] = config
+
+    return ChatBedrock(**chat_kwargs)
 
 
 def init_chat_converse_model(
