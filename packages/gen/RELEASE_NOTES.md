@@ -1,4 +1,18 @@
 # Release Notes
+## gen-v7.6.0 (2026-12-10)
+
+### Features
+- Added model discovery endpoint
+
+### Bugfixes
+- Fixed the eager-import issue with the langchain providers
+- Upgraded langchain-classic to ~=1.1.0
+- Upgraded langchain to 1.5.2
+- Upgraded langchain-aws to 1.10.0
+- Upgraded langchain-openai to 1.8.5
+- Upgraded google-genai to ~=2.34.0
+- Updated zizmor action
+
 ## gen-v7.5.0 (2026-11-26)
 
 ### Features

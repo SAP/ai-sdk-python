@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sap-ai-sdk-gen"
-version = "7.5.0"
+version = "7.6.0"
 description = "SAP Cloud SDK for AI (Python): generative AI SDK"
 readme = "PYPIDESCRIPTION.md"
 license = "Apache-2.0"
@@ -58,7 +58,7 @@ dev = [
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
     "pytest-asyncio==1.5.0",
-    "pylint==4.1.4",
+    "pylint==4.1.5",
     "requests-mock==1.12.1",
     "respx==0.23.1",
     "parameterized==0.9.0",
