@@ -21,8 +21,8 @@ EMBEDDING_TEST_MODELS_TO_MODEL_CLASS_MAP = {
 }
 
 LLM_TEST_MODELS_MODEL_CLASS_MAP = {
-    "amazon--nova-micro": amazon.ChatBedrock,
-    "anthropic--claude-4-sonnet": amazon.ChatBedrock,
+    "amazon--nova-micro": amazon.ChatBedrockConverse,
+    "anthropic--claude-4-sonnet": amazon.ChatBedrockConverse,
     "gemini-2.5-flash-lite": google_genai.ChatGoogleGenerativeAI,
     "gpt-5": openai.ChatOpenAI,
     "mistralai--mistral-small-instruct": openai.ChatOpenAI,
@@ -101,6 +101,13 @@ class TestInitModels(unittest.TestCase):
             initiated_model = init_llm(
                 model_name, proxy_client=self.proxy_client, **model_kwargs
             )
+            self.assertIsInstance(initiated_model, model_class)
+
+    def test_init_llm_without_parameters(self):
+        """init_llm should initialize each provider's model when no sampling
+        parameters are passed (google, openai, amazon anthropic + titan)."""
+        for model_name, model_class in self.llm.items():
+            initiated_model = init_llm(model_name, proxy_client=self.proxy_client)
             self.assertIsInstance(initiated_model, model_class)
 
     def test_non_existing_model(self):
