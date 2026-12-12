@@ -13,9 +13,10 @@ from gen_ai_hub.orchestration_v2 import (
     ImageUrl,
     ContentPart,
 )
+from gen_ai_hub._base_model import SdkBaseModel
 
 
-class PromptTemplate(BaseModel):
+class PromptTemplate(SdkBaseModel):
     """
     Represents a prompt template.
 
@@ -63,7 +64,7 @@ class PromptTemplate(BaseModel):
         return mapped_content
 
 
-class PromptTemplateSpec(BaseModel):
+class PromptTemplateSpec(SdkBaseModel):
     """
     Represents a prompt template specification.
 
@@ -89,7 +90,7 @@ class PromptTemplateSpec(BaseModel):
     additional_fields: Optional[Dict[Any, Any]] = Field(default_factory=dict)
 
 
-class PromptTemplatePostRequest(BaseModel):
+class PromptTemplatePostRequest(SdkBaseModel):
     """
     Represents a request to create a prompt template.
 
@@ -113,7 +114,7 @@ class PromptTemplatePostRequest(BaseModel):
     """The specification of the prompt template."""
 
 
-class PromptTemplatePostResponse(BaseModel):
+class PromptTemplatePostResponse(SdkBaseModel):
     """
     Represents a response to a request to create a prompt template.
 
@@ -141,7 +142,7 @@ class PromptTemplatePostResponse(BaseModel):
     """The version of the prompt template."""
 
 
-class PromptTemplateGetResponse(BaseModel):
+class PromptTemplateGetResponse(SdkBaseModel):
     """
     Represents a response to a request to get a prompt template.
 
@@ -181,7 +182,7 @@ class PromptTemplateGetResponse(BaseModel):
     """The specification of the prompt template."""
 
 
-class PromptTemplateListResponse(BaseModel):
+class PromptTemplateListResponse(SdkBaseModel):
     """
     Represents a response to a request to list prompt templates.
 
@@ -197,7 +198,7 @@ class PromptTemplateListResponse(BaseModel):
     """The list of PromptGetResponse objects."""
 
 
-class PromptTemplateDeleteResponse(BaseModel):
+class PromptTemplateDeleteResponse(SdkBaseModel):
     """
     Represents a response to a request to delete a prompt template.
 
@@ -209,7 +210,7 @@ class PromptTemplateDeleteResponse(BaseModel):
     """The message of the response."""
 
 
-class PromptTemplateSubstitutionRequest(BaseModel):
+class PromptTemplateSubstitutionRequest(SdkBaseModel):
     """
     Represents a request to substitute a prompt template.
 
@@ -225,7 +226,7 @@ class PromptTemplateSubstitutionRequest(BaseModel):
     """User provided values to replace the placeholders of the prompt template."""
 
 
-class PromptTemplateSubstitutionResponse(BaseModel):
+class PromptTemplateSubstitutionResponse(SdkBaseModel):
     """
     Represents a response to a request to substitute a prompt template.
 

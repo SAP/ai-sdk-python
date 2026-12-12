@@ -17,6 +17,7 @@ from gen_ai_hub.orchestration_v2.exceptions import (
     OrchestrationErrorList,
 )
 from gen_ai_hub.orchestration_v2.models.response import StreamCompletionPostResponse
+from gen_ai_hub._base_model import validate_response
 
 
 def _parse_event_data(
@@ -65,7 +66,7 @@ def _parse_event_data(
                 if isinstance(e, dict)
             ]
             raise OrchestrationErrorList(errors=errors)
-    return StreamCompletionPostResponse(**event, headers=headers)
+    return validate_response(StreamCompletionPostResponse, event | {"headers": headers})
 
 
 class SSEClient:
