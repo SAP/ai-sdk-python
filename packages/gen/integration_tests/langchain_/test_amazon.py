@@ -159,12 +159,14 @@ class TestAmazonLLM(TestCaseBedrockSetupMixin, unittest.TestCase):
         self.assertAlmostEqual(mountain.height_in_meters, 3776, delta=100)
 
     def test_claude_4_8_opus(self, model=CLAUDE_4_8_OPUS_TEST_MODEL):
+
         with self.subTest(model=model, temperature="set"):
             chat_model = ChatBedrockConverse(
                 model_name=model, temperature=0.5, proxy_client=self.proxy_client
             )
-            with self.assertRaises(Exception):
-                chat_model.invoke([HumanMessage(content="Say hello.")])
+            with self.assertWarnsRegex(UserWarning, "does not support temperature"):
+                response = chat_model.invoke([HumanMessage(content="Say hello.")])
+            self.assertIsInstance(response, AIMessage)
 
         with self.subTest(model=model, temperature="None"):
             chat_model = ChatBedrockConverse(

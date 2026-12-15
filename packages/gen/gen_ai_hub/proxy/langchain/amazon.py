@@ -63,7 +63,8 @@ class AICoreBedrockBaseModel(BaseModel):
             "config_name": config_name,
             "proxy_client": proxy_client,
         }
-        model_kwargs = kwargs.pop("model_kwargs", {}) or {}
+
+        model_kwargs = dict(kwargs.pop("model_kwargs", None) or {})
         model_kwargs["client_params"] = client_params
         kwargs["model_kwargs"] = model_kwargs
         super().__init__(*args, model_id=model_id, **kwargs)
@@ -98,8 +99,9 @@ class AICoreBedrockBaseModel(BaseModel):
         return f"{provider}.{model_name}-{model_version}"
 
     # pylint: disable=no-self-argument
+
     @model_validator(mode="before")
-    def validate_environment(cls, values: Dict) -> Dict:
+    def _validate_aicore_environment(cls, values: Dict) -> Dict:
         """Validates and sets up the environment for the model.
 
         :param values: the input values
@@ -164,6 +166,7 @@ class ChatBedrockConverse(AICoreBedrockBaseModel, ChatBedrockConverse_):
         # Extract parameters from model_kwargs to avoid circular reference issues
         model_kwargs = kwargs.get("model_kwargs", {})
         if isinstance(model_kwargs, dict):
+            model_kwargs = dict(model_kwargs)
             # Extract common parameters that should be passed directly
             for param_name in ["temperature", "max_tokens", "top_p", "stop_sequences"]:
                 if param_name in model_kwargs and param_name not in kwargs:
@@ -185,6 +188,40 @@ class BedrockEmbeddings(AICoreBedrockBaseModel, BedrockEmbeddings_):
         super().__init__(*args, **kwargs)
 
 
+def _build_converse_params(
+    model_name: str,
+    temperature: Optional[float],
+    max_tokens: Optional[int],
+    top_k: Optional[int],
+    top_p: Optional[float],
+    stop_sequences: Optional[List[str]],
+) -> Dict[str, Any]:
+    """Builds the ChatBedrockConverse inference parameters.
+
+    Parameters left as None are dropped so the model's own defaults are used.
+    top_k is not part of the Converse inferenceConfig, so it is sent via
+    additional_model_request_fields in the provider's native format.
+    """
+    additional_fields = None
+    if top_k is not None:
+        if model_name.startswith("anthropic"):
+            additional_fields = {"top_k": top_k}
+        elif model_name.startswith("amazon--nova"):
+            additional_fields = {"inferenceConfig": {"topK": top_k}}
+        else:
+            logging.warning(
+                "top_k is not supported for this Amazon Bedrock model; ignoring top_k value."
+            )
+    params = {
+        "temperature": temperature,
+        "max_tokens": max_tokens,
+        "top_p": top_p,
+        "stop_sequences": stop_sequences or None,
+        "additional_model_request_fields": additional_fields,
+    }
+    return {k: v for k, v in params.items() if v is not None}
+
+
 def _build_bedrock_model_kwargs(
     deployment: Deployment,
     temperature: Optional[float],
@@ -193,19 +230,24 @@ def _build_bedrock_model_kwargs(
     top_p: Optional[float],
     stop_sequences: Optional[List[str]],
 ) -> Dict[str, Any]:
-    """Builds the model_kwargs dictionary for Bedrock models."""
-    is_anthropic = deployment.model_name.startswith("anthropic")
+    """Builds the ChatBedrock (Invoke API) model_kwargs."""
+    model_name = deployment.model_name
 
-    if is_anthropic:
-        # The Bedrock Invoke API uses the native Anthropic parameter names and
-        # supports top_k for Claude models.
+    if model_name.startswith("amazon--nova"):
+        return _build_converse_params(
+            model_name, temperature, max_tokens, top_k, top_p, stop_sequences
+        )
+
+    if model_name.startswith("anthropic"):
+        # Native Anthropic request body; model_kwargs are copied into it verbatim.
         params = {
             "temperature": temperature,
             "top_k": top_k,
             "top_p": top_p,
             "max_tokens": max_tokens,
+            "stop_sequences": stop_sequences or None,
         }
-    else:
+    else:  # Amazon Titan text models
         if top_k is not None:
             logging.warning(
                 "Top_k is not supported for Amazon Bedrock model. Ignoring top_k value."
@@ -227,7 +269,7 @@ def init_chat_model(
     max_tokens: Optional[int] = None,
     top_k: Optional[int] = None,
     top_p: Optional[float] = None,
-    stop_sequences: List[str] = None,
+    stop_sequences: Optional[List[str]] = None,
     model_id: Optional[str] = "",
     config: Optional[Config] = None,
 ):
@@ -288,7 +330,7 @@ def init_chat_converse_model(
     max_tokens: Optional[int] = None,
     top_k: Optional[int] = None,
     top_p: Optional[float] = None,
-    stop_sequences: List[str] = None,
+    stop_sequences: Optional[List[str]] = None,
     model_id: Optional[str] = "",
     config: Optional[Config] = None,
 ):
@@ -331,28 +373,12 @@ def init_chat_converse_model(
         "model_id": model_id,
         "deployment_id": deployment.deployment_id,
         "proxy_client": proxy_client,
-        "stop_sequences": stop_sequences,
-        "config": config,
-        "max_tokens": max_tokens,
-        "temperature": temperature,
-        "top_p": top_p,
+        **_build_converse_params(
+            deployment.model_name, temperature, max_tokens, top_k, top_p, stop_sequences
+        ),
     }
-    # Drop params left as None so the model's own defaults are used.
-    converse_kwargs = {k: v for k, v in converse_kwargs.items() if v is not None}
-
-    if top_k is not None:
-        model_name = deployment.model_name
-        if model_name.startswith("anthropic"):
-            converse_kwargs["additional_model_request_fields"] = {"top_k": top_k}
-        elif model_name.startswith("amazon--nova"):
-            converse_kwargs["additional_model_request_fields"] = {
-                "inferenceConfig": {"topK": top_k}
-            }
-        else:
-            logging.warning(
-                "top_k is not supported for this Amazon Bedrock model; "
-                "ignoring top_k value."
-            )
+    if config is not None:
+        converse_kwargs["config"] = config
 
     return ChatBedrockConverse(**converse_kwargs)
 

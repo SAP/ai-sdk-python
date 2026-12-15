@@ -1,8 +1,12 @@
+import io
+import json
 import unittest
-from unittest.mock import patch
+from contextlib import contextmanager
+from unittest.mock import MagicMock, patch
 
 from botocore.config import Config
 from langchain_classic.chains import LLMChain
+from pydantic import BaseModel
 from langchain_classic.prompts import (
     AIMessagePromptTemplate,
     ChatPromptTemplate,
@@ -157,10 +161,11 @@ class TestAmazonLangchain(unittest.TestCase):
 
 
 class _StubDeployment:
-    """Minimal stand-in for Deployment. _build_bedrock_model_kwargs only reads model_name."""
+    """Minimal stand-in for Deployment (only model_name / deployment_id are read)."""
 
-    def __init__(self, model_name):
+    def __init__(self, model_name, deployment_id="d-test"):
         self.model_name = model_name
+        self.deployment_id = deployment_id
 
 
 class TestBuildBedrockModelKwargs(unittest.TestCase):
@@ -219,6 +224,174 @@ class TestBuildBedrockModelKwargs(unittest.TestCase):
                 stop_sequences=None,
             )
         self.assertEqual(model_kwargs, {})
+
+
+_FULL_PARAMS = {
+    "temperature": 0.3,
+    "max_tokens": 50,
+    "top_k": 5,
+    "top_p": 0.8,
+    "stop_sequences": ["STOP"],
+}
+
+
+class TestBedrockRequestPayload(unittest.TestCase):
+    """End-to-end: check the parameters that actually reach the boto client."""
+
+    @staticmethod
+    def _fake_boto_client(model_name):
+        client = MagicMock()
+        client.aicore_deployment.model_name = model_name
+        client.aicore_deployment.model_version = "latest"
+        client.converse.side_effect = lambda **_: {
+            "output": {"message": {"role": "assistant", "content": [{"text": "hi"}]}},
+            "usage": {"inputTokens": 1, "outputTokens": 1, "totalTokens": 2},
+            "stopReason": "end_turn",
+            "ResponseMetadata": {},
+        }
+        body = {
+            "content": [{"type": "text", "text": "hi"}],
+            "stop_reason": "end_turn",
+            "usage": {"input_tokens": 1, "output_tokens": 1},
+        }
+        client.invoke_model.side_effect = lambda **_: {
+            "body": io.BytesIO(json.dumps(body).encode()),
+            "ResponseMetadata": {"HTTPHeaders": {}},
+        }
+        return client
+
+    @staticmethod
+    @contextmanager
+    def _patched(client):
+        # The AI Core boto client is replaced by ``client``; langchain_aws'
+        # control-plane ("bedrock") client creation is stubbed out as well.
+        with (
+            patch("gen_ai_hub.proxy.langchain.amazon.Session") as session,
+            patch(
+                "langchain_aws.chat_models.bedrock_converse.create_aws_client",
+                return_value=MagicMock(),
+            ),
+            patch(
+                "langchain_aws.llms.bedrock.create_aws_client", return_value=MagicMock()
+            ),
+        ):
+            session.return_value.client.return_value = client
+            yield
+
+    def _invoke(self, init_func, model_name, model_id, **params):
+        client = self._fake_boto_client(model_name)
+        with self._patched(client):
+            chat_model = init_func(
+                None, _StubDeployment(model_name), model_id=model_id, **params
+            )
+            chat_model.invoke("hello")
+        return client
+
+    def test_invoke_api_nova_forwards_all_params(self):
+        client = self._invoke(
+            init_chat_model,
+            "amazon--nova-premier",
+            "amazon.nova-premier-v1:0",
+            **_FULL_PARAMS,
+        )
+        request = client.converse.call_args.kwargs
+        self.assertEqual(
+            request["inferenceConfig"],
+            {
+                "maxTokens": 50,
+                "temperature": 0.3,
+                "topP": 0.8,
+                "stopSequences": ["STOP"],
+            },
+        )
+        self.assertEqual(
+            request["additionalModelRequestFields"], {"inferenceConfig": {"topK": 5}}
+        )
+
+    def test_invoke_api_anthropic_forwards_all_params(self):
+        client = self._invoke(
+            init_chat_model,
+            "anthropic--claude-4.5-sonnet",
+            "anthropic.claude-sonnet-4-5",
+            **_FULL_PARAMS,
+        )
+        body = json.loads(client.invoke_model.call_args.kwargs["body"])
+        for key, value in {
+            "temperature": 0.3,
+            "max_tokens": 50,
+            "top_k": 5,
+            "top_p": 0.8,
+            "stop_sequences": ["STOP"],
+        }.items():
+            self.assertEqual(body[key], value)
+
+    def test_converse_api_defaults_send_no_inference_params(self):
+        client = self._invoke(
+            init_chat_converse_model,
+            "anthropic--claude-4.5-sonnet",
+            "anthropic.claude-sonnet-4-5",
+        )
+        request = client.converse.call_args.kwargs
+        self.assertFalse(request.get("inferenceConfig"))
+        self.assertNotIn("additionalModelRequestFields", request)
+
+    def test_caller_model_kwargs_not_mutated(self):
+        proxy_client = get_mocked_ai_core_client()
+        for cls in (ChatBedrock, ChatBedrockConverse):
+            caller_kwargs = {"temperature": 0.2}
+            cls(
+                model_name="amazon--nova-premier",
+                proxy_client=proxy_client,
+                model_kwargs=caller_kwargs,
+            )
+            self.assertEqual(caller_kwargs, {"temperature": 0.2}, cls.__name__)
+
+    def test_converse_tool_choice_supported(self):
+        client = self._fake_boto_client("anthropic--claude-4.5-sonnet")
+        client.converse.side_effect = lambda **_: {
+            "output": {
+                "message": {
+                    "role": "assistant",
+                    "content": [
+                        {
+                            "toolUse": {
+                                "toolUseId": "t1",
+                                "name": "GetWeather",
+                                "input": {"city": "Paris"},
+                            }
+                        }
+                    ],
+                }
+            },
+            "usage": {"inputTokens": 1, "outputTokens": 1, "totalTokens": 2},
+            "stopReason": "tool_use",
+            "ResponseMetadata": {},
+        }
+
+        class GetWeather(BaseModel):
+            """Get weather for a city."""
+
+            city: str
+
+        with self._patched(client):
+            chat_model = init_chat_converse_model(
+                None,
+                _StubDeployment("anthropic--claude-4.5-sonnet"),
+                model_id="anthropic.claude-sonnet-4-5",
+            )
+        self.assertEqual(
+            chat_model.supports_tool_choice_values, ("auto", "any", "tool")
+        )
+        for tool_choice, expected in (
+            ("any", {"any": {}}),
+            ("GetWeather", {"tool": {"name": "GetWeather"}}),
+        ):
+            response = chat_model.bind_tools(
+                [GetWeather], tool_choice=tool_choice
+            ).invoke("weather in Paris?")
+            request = client.converse.call_args.kwargs
+            self.assertEqual(request["toolConfig"]["toolChoice"], expected)
+            self.assertEqual(response.tool_calls[0]["args"], {"city": "Paris"})
 
 
 class TestInitChatConverseModel(unittest.TestCase):
