@@ -157,9 +157,7 @@ class TestOpenAILangchain(unittest.TestCase):
 
     def test_openai_constructs_without_n(self):
         # Regression: same guard for the completions wrapper.
-        llm = OpenAI(
-            proxy_client=self.proxy_client, proxy_model_name="gpt-4-instruct"
-        )
+        llm = OpenAI(proxy_client=self.proxy_client, proxy_model_name="gpt-4-instruct")
         self.assertIsNotNone(llm)
 
     def test_max_completion_token(self):
