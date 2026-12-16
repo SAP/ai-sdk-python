@@ -101,8 +101,7 @@ class ChatOpenAI(ProxyOpenAI, ChatOpenAI_):
     # pylint: disable=no-self-argument
     def __init__(self, *args, **kwargs):
         """Initialize the ChatOpenAI object."""
-        n = kwargs.pop("n", 1)
-        super().__init__(*args, openai_api_key="???", n=n, **kwargs)
+        super().__init__(*args, openai_api_key="???", **kwargs)
 
     @model_validator(mode="before")
     def validate_environment(cls, values: Dict) -> Dict:
@@ -115,9 +114,10 @@ class ChatOpenAI(ProxyOpenAI, ChatOpenAI_):
         :rtype: Dict
         """
         values = cls.validate_clients(values)
-        if values["n"] < 1:
+        n = values.get("n", 1)
+        if n < 1:
             raise ValueError("n must be at least 1.")
-        if values["n"] > 1 and values["streaming"]:
+        if n > 1 and values["streaming"]:
             raise ValueError("n must be 1 when streaming.")
         if isinstance(values["client"], OpenAIClient):
             values["root_client"] = values[
@@ -206,8 +206,7 @@ class OpenAI(ProxyOpenAI, OpenAI_):
 
     def __init__(self, *args, **kwargs):
         """Initialize the OpenAI object."""
-        n = kwargs.pop("n", 1)
-        super().__init__(*args, openai_api_key="???", n=n, **kwargs)
+        super().__init__(*args, openai_api_key="???", **kwargs)
 
     def __new__(cls, **data: Any):  # type: ignore
         """Initialize the OpenAI object."""
@@ -225,9 +224,10 @@ class OpenAI(ProxyOpenAI, OpenAI_):
         :rtype: Dict
         """
         values = cls.validate_clients(values)
-        if values["n"] < 1:
+        n = values.get("n", 1)
+        if n < 1:
             raise ValueError("n must be at least 1.")
-        if values["n"] > 1 and values["streaming"]:
+        if n > 1 and values["streaming"]:
             raise ValueError("n must be 1 when streaming.")
         if isinstance(values["client"], OpenAIClient):
             values["root_client"] = values["client"]
