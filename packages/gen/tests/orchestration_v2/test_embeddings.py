@@ -831,7 +831,7 @@ class TestEmbeddingsRequestWithMasking(unittest.TestCase):
 
 class TestEmbeddingsResponseExtraFields(unittest.TestCase):
     """EmbeddingsUsage, EmbeddingResult, EmbeddingsResponse and EmbeddingsPostResponse
-    were switched to ResponseBaseModel and must silently accept unknown fields."""
+    must silently accept unknown fields."""
 
     def test_embeddings_usage_stores_extra_field(self):
         usage = EmbeddingsUsage.model_validate(
