@@ -1,8 +1,10 @@
 import unittest
+import json
 from unittest.mock import MagicMock
 from pydantic import BaseModel
 
 import openai
+import respx
 from openai.types import Completion, CreateEmbeddingResponse
 from openai.types.chat import ChatCompletion, ChatCompletionUserMessageParam
 from openai.types.responses import Response
@@ -27,6 +29,7 @@ from tests.mock import (
     openai_structured_outputs_mocker,
     openai_responses_mocker,
     openai_responses_structured_outputs_mocker,
+    cohere_chat_completion_mocker,
 )
 from tests.proxy.langchain_.test_init_models import TestInitModels
 
@@ -364,3 +367,135 @@ class TestAsyncOpenAIModels(unittest.IsolatedAsyncioTestCase):
             }
             response = await openai_client.responses.create(**kwargs)
             self.assertIsInstance(response, Response)
+
+
+REASONING_MODEL = "gpt-6.1-sol"  # a model Azure rejects temperature for
+COHERE_MODEL = "cohere--command-r"
+
+
+def _last_body():
+    """The JSON body actually sent on the last mocked request."""
+    return json.loads(respx.calls.last.request.content)
+
+
+class TestOpenAIParameterPolicy(unittest.TestCase):
+    """The SDK does not guess model capabilities. It forwards parameters as-is
+    (so the server can reject bad input with a clear message), with two explicit
+    structural rules:
+      * Chat Completions keeps 'n' and 'temperature'.
+      * The Responses API has no 'n': the ubiquitous default n==1 is dropped,
+        while an explicit n>=2 is rejected with a clear error.
+    These assert on the OUTGOING BODY, so they survive internal refactors.
+    """
+
+    def setUp(self) -> None:
+        self.proxy_client = get_mocked_ai_core_client(client_id="parampolicy")
+
+    def _register(self, model_name):
+        deployment = TestInitModels.create_deployment(model_name)
+        self.proxy_client._deployments.append(deployment)
+        return deployment
+
+    # --- Chat Completions: nothing is stripped --------------------------------
+    def test_chat_keeps_n_and_temperature(self):
+        deployment = self.proxy_client.select_deployment(
+            model_name=OPENAI_GPT_4O_MINI_TEST_MODEL
+        )
+        with openai_chat_completion_mocker(deployment.prediction_url):
+            client = OpenAI(proxy_client=self.proxy_client)
+            client.chat.completions.create(
+                model_name=OPENAI_GPT_4O_MINI_TEST_MODEL,
+                messages=[{"role": "user", "content": "hi"}],
+                n=1,
+                temperature=0,
+            )
+            body = _last_body()
+            self.assertEqual(body.get("n"), 1)
+            self.assertEqual(body.get("temperature"), 0)
+
+    def test_chat_forwards_temperature_for_reasoning_model(self):
+        # Key behaviour change: the SDK no longer strips temperature. The caller
+        # owns correctness; the server rejects it if unsupported.
+        deployment = self._register(REASONING_MODEL)
+        with openai_chat_completion_mocker(deployment.prediction_url):
+            client = OpenAI(proxy_client=self.proxy_client)
+            client.chat.completions.create(
+                model_name=REASONING_MODEL,
+                messages=[{"role": "user", "content": "hi"}],
+                temperature=0,
+            )
+            self.assertEqual(_last_body().get("temperature"), 0)
+
+    # --- Responses: no 'n' ----------------------------------------------------
+    def test_responses_drops_default_n(self):
+        deployment = self.proxy_client.select_deployment(
+            model_name=OPENAI_GPT_4O_MINI_TEST_MODEL
+        )
+        with openai_responses_mocker(deployment.prediction_url):
+            client = OpenAI(proxy_client=self.proxy_client)
+            client.responses.create(
+                model_name=OPENAI_GPT_4O_MINI_TEST_MODEL, input="hi", n=1
+            )
+            self.assertNotIn("n", _last_body())
+
+    def test_responses_forwards_temperature_and_omits_n_for_reasoning(self):
+        deployment = self._register(REASONING_MODEL)
+        with openai_responses_mocker(deployment.prediction_url):
+            client = OpenAI(proxy_client=self.proxy_client)
+            client.responses.create(
+                model_name=REASONING_MODEL, input="hi", temperature=0
+            )
+            body = _last_body()
+            self.assertNotIn("n", body)
+            self.assertEqual(body.get("temperature"), 0)
+
+    def test_responses_rejects_explicit_multiple_n(self):
+        self._register(REASONING_MODEL)
+        client = OpenAI(proxy_client=self.proxy_client)
+        with self.assertRaises(ValueError) as ctx:
+            client.responses.create(model_name=REASONING_MODEL, input="hi", n=2)
+        self.assertIn("'n'", str(ctx.exception))
+
+    # --- Cohere chat: pre-existing provider quirk preserved -------------------
+    def test_cohere_chat_drops_n(self):
+        deployment = self._register(COHERE_MODEL)
+        with cohere_chat_completion_mocker(deployment.prediction_url):
+            client = OpenAI(proxy_client=self.proxy_client)
+            client.chat.completions.create(
+                model_name=COHERE_MODEL,
+                messages=[{"role": "user", "content": "hi"}],
+                n=1,
+            )
+            self.assertNotIn("n", _last_body())
+
+
+class TestAsyncOpenAIParameterPolicy(unittest.IsolatedAsyncioTestCase):
+    """AsyncResponses owns its own _prepare_chat copy; assert the same rules."""
+
+    def setUp(self) -> None:
+        self.proxy_client = get_mocked_ai_core_client(client_id="parampolicyasync")
+
+    def _register(self, model_name):
+        deployment = TestInitModels.create_deployment(model_name)
+        self.proxy_client._deployments.append(deployment)
+        return deployment
+
+    async def test_async_responses_drops_default_n(self):
+        deployment = self.proxy_client.select_deployment(
+            model_name=OPENAI_GPT_4O_MINI_TEST_MODEL
+        )
+        with openai_responses_mocker(deployment.prediction_url):
+            client = AsyncOpenAI(proxy_client=self.proxy_client)
+            await client.responses.create(
+                model_name=OPENAI_GPT_4O_MINI_TEST_MODEL, input="hi", n=1
+            )
+            self.assertNotIn("n", _last_body())
+
+    async def test_async_responses_rejects_explicit_multiple_n(self):
+        self._register(REASONING_MODEL)
+        client = AsyncOpenAI(proxy_client=self.proxy_client)
+        with self.assertRaises(ValueError) as ctx:
+            await client.responses.create(
+                model_name=REASONING_MODEL, input="hi", n=2
+            )
+        self.assertIn("'n'", str(ctx.exception))

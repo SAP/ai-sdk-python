@@ -41,9 +41,6 @@ DEFAULT_API_VERSION = "2025-03-01-preview"  # https://learn.microsoft.com/en-us/
 
 # Model name patterns
 COHERE_MODEL_PATTERN = r"^cohere--"
-O_SERIES_MODEL_PATTERN = r"^o\d+"
-GPT_5_MODEL_PATTERN = r"^gpt-5(-mini|-nano)?$"
-COHERE_REASONING_MODEL_PATTERN = r"^cohere--command-.*-reasoning$"
 
 ResponseFormatT = TypeVar("ResponseFormatT")
 _current_deployment = contextvars.ContextVar("current_deployment")
@@ -351,10 +348,7 @@ class ChatCompletions(ChatCompletions_):
         )
         deployment = proxy_client.select_deployment(**model_identification)
         model_name = deployment.model_name or "???"
-        # Reasoning models do not support temperature
-        if not self.supports_temperature(model_name) and "temperature" in kwargs:
-            kwargs.pop("temperature")
-        # Cohere models do not support the 'n' and 'max_completion_tokens' parameters
+        # Cohere chat completions does not support 'n' / 'max_completion_tokens'.
         if model_name and re.search(COHERE_MODEL_PATTERN, model_name):
             kwargs.pop("n", None)
             kwargs.pop("max_completion_tokens", None)
@@ -458,23 +452,6 @@ class ChatCompletions(ChatCompletions_):
                 **kwargs,
             )
 
-    @staticmethod
-    def supports_temperature(model_name: str) -> bool:
-        """Checks if the given model supports the `temperature` parameter.
-        Reasoning models do not support temperature e.g., o1[-mini], o3[-mini], 5[-mini, -nano],
-        cohere--command-a-reasoning
-
-        :param model_name: the name of the model to check.
-        :type model_name: str
-        :return: True if the model supports `temperature`, False otherwise
-        :rtype: bool
-        """
-        return (
-            not re.search(O_SERIES_MODEL_PATTERN, model_name)
-            and not re.search(GPT_5_MODEL_PATTERN, model_name)
-            and not re.search(COHERE_REASONING_MODEL_PATTERN, model_name)
-        )
-
 
 class Responses(Responses_):
     """
@@ -519,13 +496,18 @@ class Responses(Responses_):
         )
         deployment = proxy_client.select_deployment(**model_identification)
         model_name = deployment.model_name or "???"
-        # Reasoning models do not support temperature
-        if not self.supports_temperature(model_name) and "temperature" in kwargs:
-            kwargs.pop("temperature")
-        # Cohere models do not support the 'n' and 'max_completion_tokens' parameters
+        # Cohere does not support 'max_completion_tokens'.
         if model_name and re.search(COHERE_MODEL_PATTERN, model_name):
-            kwargs.pop("n", None)
             kwargs.pop("max_completion_tokens", None)
+        # Responses API has no 'n' parameter for any model / provider. n == 1 is the
+        # framework default (injected by ChatOpenAI) and here a no-op, so drop it.
+        n = kwargs.pop("n", None)
+        if n not in (None, 1):
+            raise ValueError(
+                "The Responses API does not support the 'n' parameter "
+                f"(received n={n!r}). Request multiple completions via the "
+                "Chat Completions API instead."
+            )
         return deployment, model_name
 
     def create(
@@ -634,23 +616,6 @@ class Responses(Responses_):
                 instructions=instructions, input=input, model=model_name, **kwargs
             )
 
-    @staticmethod
-    def supports_temperature(model_name: str) -> bool:
-        """Checks if the given model supports the `temperature` parameter.
-        Reasoning models do not support temperature e.g., o1[-mini], o3[-mini], 5[-mini, -nano],
-        cohere--command-a-reasoning
-
-        :param model_name: the name of the model to check.
-        :type model_name: str
-        :return: True if the model supports `temperature`, False otherwise
-        :rtype: bool
-        """
-        return (
-            not re.search(O_SERIES_MODEL_PATTERN, model_name)
-            and not re.search(GPT_5_MODEL_PATTERN, model_name)
-            and not re.search(COHERE_REASONING_MODEL_PATTERN, model_name)
-        )
-
 
 class AsyncChat(AsyncChat_):
     """A class that handles asynchronous chat completions, extending from the class 'AsyncChat_'."""
@@ -694,14 +659,10 @@ class AsyncChatCompletions(AsyncChatCompletions_):
         deployment = proxy_client.select_deployment(**model_identification)
         model_name = deployment.model_name or "???"
 
-        # Reasoning models do not support temperature
-        if not self.supports_temperature(model_name) and "temperature" in kwargs:
-            kwargs.pop("temperature")
-        # Cohere models do not support the 'n' and 'max_completion_tokens' parameters
+        # Cohere chat completions does not support 'n' / 'max_completion_tokens'.
         if model_name and re.search(COHERE_MODEL_PATTERN, model_name):
             kwargs.pop("n", None)
             kwargs.pop("max_completion_tokens", None)
-
         return deployment, model_name
 
     async def create(
@@ -803,22 +764,6 @@ class AsyncChatCompletions(AsyncChatCompletions_):
                 **kwargs,
             )
 
-    @staticmethod
-    def supports_temperature(model_name: str) -> bool:
-        """Checks if the given model supports the `temperature` parameter.
-        Reasoning models do not support temperature e.g., o1[-mini], o3[-mini], cohere--command-a-reasoning
-
-        :param model_name: the name of the model to check.
-        :type model_name: str
-        :return: True if the model supports `temperature`, False otherwise
-        :rtype: bool
-        """
-        return (
-            not re.search(O_SERIES_MODEL_PATTERN, model_name)
-            and not re.search(GPT_5_MODEL_PATTERN, model_name)
-            and not re.search(COHERE_REASONING_MODEL_PATTERN, model_name)
-        )
-
 
 class AsyncResponses(AsyncResponses_):
     """
@@ -864,13 +809,18 @@ class AsyncResponses(AsyncResponses_):
         )
         deployment = proxy_client.select_deployment(**model_identification)
         model_name = deployment.model_name or "???"
-        # Reasoning models do not support temperature
-        if not self.supports_temperature(model_name) and "temperature" in kwargs:
-            kwargs.pop("temperature")
-        # Cohere models do not support the 'n' and 'max_completion_tokens' parameters
+        # Cohere does not support 'max_completion_tokens'.
         if model_name and re.search(COHERE_MODEL_PATTERN, model_name):
-            kwargs.pop("n", None)
             kwargs.pop("max_completion_tokens", None)
+        # Responses API has no 'n' parameter for any model / provider. n == 1 is the
+        # framework default (injected by ChatOpenAI) and a no-op here, so drop it.
+        n = kwargs.pop("n", None)
+        if n not in (None, 1):
+            raise ValueError(
+                "The Responses API does not support the 'n' parameter "
+                f"(received n={n!r}). Request multiple completions via the "
+                "Chat Completions API instead."
+            )
         return deployment, model_name
 
     async def create(
@@ -978,23 +928,6 @@ class AsyncResponses(AsyncResponses_):
             return await super().parse(
                 instructions=instructions, input=input, model=model_name, **kwargs
             )
-
-    @staticmethod
-    def supports_temperature(model_name: str) -> bool:
-        """Checks if the given model supports the `temperature` parameter.
-        Reasoning models do not support temperature e.g., o1[-mini], o3[-mini], 5[-mini, -nano],
-        cohere--command-a-reasoning
-
-        :param model_name: the name of the model to check.
-        :type model_name: str
-        :return: True if the model supports `temperature`, False otherwise
-        :rtype: bool
-        """
-        return (
-            not re.search(O_SERIES_MODEL_PATTERN, model_name)
-            and not re.search(GPT_5_MODEL_PATTERN, model_name)
-            and not re.search(COHERE_REASONING_MODEL_PATTERN, model_name)
-        )
 
 
 class OpenAIWithRawResponse:
