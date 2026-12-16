@@ -146,6 +146,22 @@ class TestOpenAILangchain(unittest.TestCase):
                 streaming=True,
             )
 
+    def test_chat_openai_constructs_without_n(self):
+        # Regression: validate_environment used to read values["n"] directly, so
+        # removing the 'n' injection raised KeyError: 'n' on construction. The
+        # wrapper must build without an explicit 'n'.
+        chat = ChatOpenAI(
+            proxy_client=self.proxy_client, proxy_model_name="gpt-4o-mini"
+        )
+        self.assertIsNotNone(chat)
+
+    def test_openai_constructs_without_n(self):
+        # Regression: same guard for the completions wrapper.
+        llm = OpenAI(
+            proxy_client=self.proxy_client, proxy_model_name="gpt-4-instruct"
+        )
+        self.assertIsNotNone(llm)
+
     def test_max_completion_token(self):
         unexpected_keyword_exception_message = "got an unexpected keyword argument"
         with self.assertRaises(TypeError) as cm:
