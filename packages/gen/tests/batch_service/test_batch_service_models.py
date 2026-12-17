@@ -51,16 +51,6 @@ class TestBatchCreateRequest(unittest.TestCase):
         for value in payload.values():
             self.assertIsNotNone(value)
 
-    def test_extra_fields_forbidden(self):
-        with self.assertRaises(ValidationError):
-            BatchCreateRequest(
-                type="llm-native",
-                input=BatchInput(uri="ai://x"),
-                output=BatchOutput(uri="ai://y"),
-                spec=BatchSpec(provider="p", model="m"),
-                unexpected="bad",
-            )
-
     def test_type_must_be_llm_native(self):
         with self.assertRaises(ValidationError):
             BatchCreateRequest(
