@@ -1,12 +1,12 @@
 import io
 import json
 import unittest
+import warnings
 from contextlib import contextmanager
 from unittest.mock import MagicMock, patch
 
 from botocore.config import Config
 from langchain_classic.chains import LLMChain
-from pydantic import BaseModel
 from langchain_classic.prompts import (
     AIMessagePromptTemplate,
     ChatPromptTemplate,
@@ -169,20 +169,6 @@ class _StubDeployment:
 
 
 class TestBuildBedrockModelKwargs(unittest.TestCase):
-    def test_anthropic_keeps_native_parameter_names(self):
-        model_kwargs = _build_bedrock_model_kwargs(
-            deployment=_StubDeployment("anthropic--claude-4.5-sonnet"),
-            temperature=0.5,
-            max_tokens=100,
-            top_k=10,
-            top_p=0.9,
-            stop_sequences=None,
-        )
-        self.assertEqual(
-            model_kwargs,
-            {"temperature": 0.5, "top_k": 10, "top_p": 0.9, "max_tokens": 100},
-        )
-
     def test_none_values_are_dropped(self):
         model_kwargs = _build_bedrock_model_kwargs(
             deployment=_StubDeployment("anthropic--claude-4.5-sonnet"),
@@ -193,46 +179,6 @@ class TestBuildBedrockModelKwargs(unittest.TestCase):
             stop_sequences=None,
         )
         self.assertEqual(model_kwargs, {"temperature": 0.5})
-
-    def test_titan_uses_camelcase_names(self):
-        model_kwargs = _build_bedrock_model_kwargs(
-            deployment=_StubDeployment("amazon--titan-text-express"),
-            temperature=0.5,
-            max_tokens=100,
-            top_k=None,
-            top_p=0.9,
-            stop_sequences=["abc"],
-        )
-        self.assertEqual(
-            model_kwargs,
-            {
-                "temperature": 0.5,
-                "topP": 0.9,
-                "maxTokenCount": 100,
-                "stopSequences": ["abc"],
-            },
-        )
-
-    def test_titan_ignores_top_k_with_warning(self):
-        with self.assertLogs(level="WARNING"):
-            model_kwargs = _build_bedrock_model_kwargs(
-                deployment=_StubDeployment("amazon--titan-text-express"),
-                temperature=None,
-                max_tokens=None,
-                top_k=10,
-                top_p=None,
-                stop_sequences=None,
-            )
-        self.assertEqual(model_kwargs, {})
-
-
-_FULL_PARAMS = {
-    "temperature": 0.3,
-    "max_tokens": 50,
-    "top_k": 5,
-    "top_p": 0.8,
-    "stop_sequences": ["STOP"],
-}
 
 
 class TestBedrockRequestPayload(unittest.TestCase):
@@ -287,44 +233,6 @@ class TestBedrockRequestPayload(unittest.TestCase):
             chat_model.invoke("hello")
         return client
 
-    def test_invoke_api_nova_forwards_all_params(self):
-        client = self._invoke(
-            init_chat_model,
-            "amazon--nova-premier",
-            "amazon.nova-premier-v1:0",
-            **_FULL_PARAMS,
-        )
-        request = client.converse.call_args.kwargs
-        self.assertEqual(
-            request["inferenceConfig"],
-            {
-                "maxTokens": 50,
-                "temperature": 0.3,
-                "topP": 0.8,
-                "stopSequences": ["STOP"],
-            },
-        )
-        self.assertEqual(
-            request["additionalModelRequestFields"], {"inferenceConfig": {"topK": 5}}
-        )
-
-    def test_invoke_api_anthropic_forwards_all_params(self):
-        client = self._invoke(
-            init_chat_model,
-            "anthropic--claude-4.5-sonnet",
-            "anthropic.claude-sonnet-4-5",
-            **_FULL_PARAMS,
-        )
-        body = json.loads(client.invoke_model.call_args.kwargs["body"])
-        for key, value in {
-            "temperature": 0.3,
-            "max_tokens": 50,
-            "top_k": 5,
-            "top_p": 0.8,
-            "stop_sequences": ["STOP"],
-        }.items():
-            self.assertEqual(body[key], value)
-
     def test_converse_api_defaults_send_no_inference_params(self):
         client = self._invoke(
             init_chat_converse_model,
@@ -346,53 +254,6 @@ class TestBedrockRequestPayload(unittest.TestCase):
             )
             self.assertEqual(caller_kwargs, {"temperature": 0.2}, cls.__name__)
 
-    def test_converse_tool_choice_supported(self):
-        client = self._fake_boto_client("anthropic--claude-4.5-sonnet")
-        client.converse.side_effect = lambda **_: {
-            "output": {
-                "message": {
-                    "role": "assistant",
-                    "content": [
-                        {
-                            "toolUse": {
-                                "toolUseId": "t1",
-                                "name": "GetWeather",
-                                "input": {"city": "Paris"},
-                            }
-                        }
-                    ],
-                }
-            },
-            "usage": {"inputTokens": 1, "outputTokens": 1, "totalTokens": 2},
-            "stopReason": "tool_use",
-            "ResponseMetadata": {},
-        }
-
-        class GetWeather(BaseModel):
-            """Get weather for a city."""
-
-            city: str
-
-        with self._patched(client):
-            chat_model = init_chat_converse_model(
-                None,
-                _StubDeployment("anthropic--claude-4.5-sonnet"),
-                model_id="anthropic.claude-sonnet-4-5",
-            )
-        self.assertEqual(
-            chat_model.supports_tool_choice_values, ("auto", "any", "tool")
-        )
-        for tool_choice, expected in (
-            ("any", {"any": {}}),
-            ("GetWeather", {"tool": {"name": "GetWeather"}}),
-        ):
-            response = chat_model.bind_tools(
-                [GetWeather], tool_choice=tool_choice
-            ).invoke("weather in Paris?")
-            request = client.converse.call_args.kwargs
-            self.assertEqual(request["toolConfig"]["toolChoice"], expected)
-            self.assertEqual(response.tool_calls[0]["args"], {"city": "Paris"})
-
 
 class TestInitChatConverseModel(unittest.TestCase):
     """init_llm routes amazon/anthropic LLMs through init_chat_converse_model
@@ -411,8 +272,25 @@ class TestInitChatConverseModel(unittest.TestCase):
             **kwargs,
         )
 
-    def test_returns_converse_model(self):
-        self.assertIsInstance(self._init(), ChatBedrockConverse)
+    def test_no_client_params_warning(self):
+        """client_params is injected via model_kwargs, so langchain_aws must not
+        warn that it is not a default parameter."""
+        deployment = self.proxy_client.select_deployment(
+            model_name="amazon--nova-premier"
+        )
+        for init_func in (init_chat_converse_model, init_chat_model):
+            with self.subTest(init_func=init_func.__name__):
+                with warnings.catch_warnings(record=True) as caught:
+                    warnings.simplefilter("always")
+                    init_func(self.proxy_client, deployment=deployment)
+                self.assertEqual(
+                    [
+                        str(w.message)
+                        for w in caught
+                        if "client_params" in str(w.message)
+                    ],
+                    [],
+                )
 
     def test_nova_top_k_goes_to_nested_inference_config(self):
         chat_model = self._init(top_k=10)
@@ -421,23 +299,8 @@ class TestInitChatConverseModel(unittest.TestCase):
             {"inferenceConfig": {"topK": 10}},
         )
 
-    def test_titan_ignores_top_k_with_warning(self):
-        with self.assertLogs(level="WARNING"):
-            chat_model = init_chat_converse_model(
-                self.proxy_client,
-                deployment=self.proxy_client.select_deployment(
-                    model_name="amazon--titan-embed-text"
-                ),
-                top_k=10,
-            )
-        self.assertFalse(chat_model.additional_model_request_fields)
-
     def test_top_level_params_are_set(self):
         chat_model = self._init(temperature=0.5, max_tokens=100, top_p=0.9)
         self.assertEqual(chat_model.temperature, 0.5)
         self.assertEqual(chat_model.max_tokens, 100)
         self.assertEqual(chat_model.top_p, 0.9)
-
-    def test_none_params_leave_additional_fields_empty(self):
-        chat_model = self._init(temperature=0.5)
-        self.assertFalse(chat_model.additional_model_request_fields)

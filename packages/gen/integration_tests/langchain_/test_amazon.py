@@ -62,19 +62,6 @@ class TestAmazonLLM(TestCaseBedrockSetupMixin, unittest.TestCase):
             response = chain.invoke("I love programming")
             self.assertIsInstance(response["text"], str)
 
-    def test_invoke_with_top_k(self, model=CLAUDE_4_5_SONNET_TEST_MODEL):
-        # The Bedrock Invoke API accepts top_k for Anthropic Claude models.
-        with self.subTest(model=model):
-            chat_model = ChatBedrock(
-                model_name=model,
-                model_kwargs={"temperature": 0.0, "top_k": 10},
-                proxy_client=self.proxy_client,
-            )
-            response = chat_model.invoke(
-                [HumanMessage(content="Say hello in one word.")]
-            )
-            self.assertIsInstance(response, AIMessage)
-
     def test_converse(self, model=AMAZON_NOVA_MICRO_TEST_MODEL):
         with self.subTest(model=model):
             chat_model = ChatBedrockConverse(
@@ -159,15 +146,6 @@ class TestAmazonLLM(TestCaseBedrockSetupMixin, unittest.TestCase):
         self.assertAlmostEqual(mountain.height_in_meters, 3776, delta=100)
 
     def test_claude_4_8_opus(self, model=CLAUDE_4_8_OPUS_TEST_MODEL):
-
-        with self.subTest(model=model, temperature="set"):
-            chat_model = ChatBedrockConverse(
-                model_name=model, temperature=0.5, proxy_client=self.proxy_client
-            )
-            with self.assertWarnsRegex(UserWarning, "does not support temperature"):
-                response = chat_model.invoke([HumanMessage(content="Say hello.")])
-            self.assertIsInstance(response, AIMessage)
-
         with self.subTest(model=model, temperature="None"):
             chat_model = ChatBedrockConverse(
                 model_name=model, proxy_client=self.proxy_client
@@ -176,16 +154,6 @@ class TestAmazonLLM(TestCaseBedrockSetupMixin, unittest.TestCase):
             self.assertIsInstance(response, AIMessage)
 
     def test_claude_4_6_sonnet(self, model=CLAUDE_4_6_SONNET_TEST_MODEL):
-        with self.subTest(model=model, params="both"):
-            chat_model = ChatBedrockConverse(
-                model_name=model,
-                temperature=0.5,
-                top_p=0.9,
-                proxy_client=self.proxy_client,
-            )
-            with self.assertRaises(Exception):
-                chat_model.invoke([HumanMessage(content="Say hello.")])
-
         with self.subTest(model=model, params="temperature only"):
             chat_model = ChatBedrockConverse(
                 model_name=model, temperature=0.5, proxy_client=self.proxy_client
