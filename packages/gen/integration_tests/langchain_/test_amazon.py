@@ -22,6 +22,8 @@ from integration_tests.constants import (
     CLAUDE_4_5_SONNET_TEST_MODEL,
     AMAZON_NOVA_MICRO_TEST_MODEL,
     CLAUDE_4_5_HAIKU_TEST_MODEL,
+    CLAUDE_4_6_SONNET_TEST_MODEL,
+    CLAUDE_4_8_OPUS_TEST_MODEL,
 )
 from integration_tests.setup_aicore import TestCaseBedrockSetupMixin
 
@@ -142,6 +144,22 @@ class TestAmazonLLM(TestCaseBedrockSetupMixin, unittest.TestCase):
         self.assertIn("Fuji", mountain.name)
         self.assertEqual(mountain.country, "Japan")
         self.assertAlmostEqual(mountain.height_in_meters, 3776, delta=100)
+
+    def test_claude_4_8_opus(self, model=CLAUDE_4_8_OPUS_TEST_MODEL):
+        with self.subTest(model=model, temperature="None"):
+            chat_model = ChatBedrockConverse(
+                model_name=model, proxy_client=self.proxy_client
+            )
+            response = chat_model.invoke([HumanMessage(content="Say hello.")])
+            self.assertIsInstance(response, AIMessage)
+
+    def test_claude_4_6_sonnet(self, model=CLAUDE_4_6_SONNET_TEST_MODEL):
+        with self.subTest(model=model, params="temperature only"):
+            chat_model = ChatBedrockConverse(
+                model_name=model, temperature=0.5, proxy_client=self.proxy_client
+            )
+            response = chat_model.invoke([HumanMessage(content="Say hello.")])
+            self.assertIsInstance(response, AIMessage)
 
 
 @pytest.mark.bedrock
