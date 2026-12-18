@@ -159,26 +159,25 @@ def init_chat_model(
     :type temperature: Optional[float], optional
     :param max_tokens: maximum number of tokens to generate; if None, the model default is used
     :type max_tokens: Optional[int], optional
-    :param top_k: k for top-k sampling; if None, the model default is used
+    :param top_k: k for top-k sampling, defaults to None
     :type top_k: Optional[int], optional
     :param top_p: p for nucleus sampling; if None, the model default is used
     :type top_p: Optional[float], optional
     :return: initialized ChatGoogleGenerativeAI model
     :rtype: ChatGoogleGenerativeAI
     """
-    model_kwargs = {
-        "temperature": temperature,
-        "max_output_tokens": max_tokens,
-        "top_k": top_k,
-        "top_p": top_p,
-    }
-    model_kwargs = {k: v for k, v in model_kwargs.items() if v is not None}
-    return ChatGoogleGenerativeAI(
+
+    chat_kwargs = dict(
         model=deployment.model_name,
         deployment_id=deployment.deployment_id,
         proxy_client=proxy_client,
-        **model_kwargs,
+        max_output_tokens=max_tokens,
+        top_k=top_k,
+        top_p=top_p,
     )
+    if temperature is not None:
+        chat_kwargs["temperature"] = temperature
+    return ChatGoogleGenerativeAI(**chat_kwargs)
 
 
 def init_embedding_model(proxy_client: BaseProxyClient, deployment: Deployment):

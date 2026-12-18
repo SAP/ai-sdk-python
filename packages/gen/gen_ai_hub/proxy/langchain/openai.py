@@ -365,7 +365,8 @@ def init_chat_model(
     :type proxy_client: BaseProxyClient
     :param deployment: the deployment
     :type deployment: BaseDeployment
-    :param temperature: the temperature; if None, the model default is used
+    :param temperature: the sampling temperature. Forwarded only when not None so
+        that models rejecting temperature (e.g. reasoning models) work by default.
     :type temperature: Optional[float], optional
     :param max_tokens: the maximum tokens; if None, the model default is used
     :type max_tokens: Optional[int], optional
@@ -376,17 +377,16 @@ def init_chat_model(
     :return: the ChatOpenAI model
     :rtype: ChatOpenAI
     """
-    model_kwargs = {
-        "temperature": temperature,
-        "max_tokens": max_tokens,
-        "top_p": top_p,
-    }
-    model_kwargs = {k: v for k, v in model_kwargs.items() if v is not None}
-    return ChatOpenAI(
+
+    chat_kwargs = dict(
         deployment_id=deployment.deployment_id,
         proxy_client=proxy_client,
-        **model_kwargs,
+        max_tokens=max_tokens,
+        top_p=top_p,
     )
+    if temperature is not None:
+        chat_kwargs["temperature"] = temperature
+    return ChatOpenAI(**chat_kwargs)
 
 
 def init_embedding_model(proxy_client: BaseProxyClient, deployment: BaseDeployment):
