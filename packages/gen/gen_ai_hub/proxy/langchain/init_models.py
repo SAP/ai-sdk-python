@@ -159,11 +159,7 @@ def init_llm(
     :return: The initialized language model
     :rtype: BaseLanguageModel
     """
-    model_kwargs = {
-        "max_tokens": max_tokens,
-        "top_k": top_k,
-        "top_p": top_p,
-    }
+    model_kwargs = {"max_tokens": max_tokens, "top_k": top_k, "top_p": top_p}
     if "temperature" in kwargs:
         model_kwargs["temperature"] = kwargs["temperature"]
     if model_id:
