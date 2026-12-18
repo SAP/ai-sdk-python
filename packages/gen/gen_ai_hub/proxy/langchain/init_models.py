@@ -133,7 +133,6 @@ def _init_model(
 def init_llm(
     *args,
     proxy_client: Optional[BaseProxyClient] = None,
-    temperature: float = 0.0,
     max_tokens: int = 256,
     top_k: Optional[int] = None,
     top_p: float = 1.0,
@@ -146,8 +145,6 @@ def init_llm(
 
     :param proxy_client: The proxy client to use for the model (optional)
     :type proxy_client: ProxyClient
-    :param temperature: The temperature parameter for model generation (default: 0.0)
-    :type temperature: float
     :param max_tokens: The maximum number of tokens to generate (default: 256)
     :type max_tokens: int
     :param top_k: The top-k parameter for model generation (optional)
@@ -163,11 +160,12 @@ def init_llm(
     :rtype: BaseLanguageModel
     """
     model_kwargs = {
-        "temperature": temperature,
         "max_tokens": max_tokens,
         "top_k": top_k,
         "top_p": top_p,
     }
+    if "temperature" in kwargs:
+        model_kwargs["temperature"] = kwargs["temperature"]
     if model_id:
         model_kwargs["model_id"] = model_id
     if "config" in kwargs:

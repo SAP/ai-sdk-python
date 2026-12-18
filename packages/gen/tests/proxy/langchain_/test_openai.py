@@ -160,6 +160,23 @@ class TestOpenAILangchain(unittest.TestCase):
         llm = OpenAI(proxy_client=self.proxy_client, proxy_model_name="gpt-4-instruct")
         self.assertIsNotNone(llm)
 
+    def test_init_llm_forwards_temperature_when_provided(self):
+        # Contract: an explicitly provided temperature must reach the model.
+        from gen_ai_hub.proxy.langchain.init_models import init_llm
+
+        llm = init_llm(
+            "gpt-4o-mini", proxy_client=self.proxy_client, temperature=0.7
+        )
+        self.assertEqual(llm.temperature, 0.7)
+
+    def test_init_llm_omits_temperature_when_not_provided(self):
+        # Contract: when temperature is not passed, it must NOT be injected, so
+        # reasoning models that reject temperature work out of the box.
+        from gen_ai_hub.proxy.langchain.init_models import init_llm
+
+        llm = init_llm("gpt-4o-mini", proxy_client=self.proxy_client)
+        self.assertIsNone(llm.temperature)
+
     def test_max_completion_token(self):
         unexpected_keyword_exception_message = "got an unexpected keyword argument"
         with self.assertRaises(TypeError) as cm:
