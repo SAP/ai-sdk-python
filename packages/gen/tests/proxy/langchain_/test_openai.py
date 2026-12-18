@@ -164,9 +164,7 @@ class TestOpenAILangchain(unittest.TestCase):
         # Contract: an explicitly provided temperature must reach the model.
         from gen_ai_hub.proxy.langchain.init_models import init_llm
 
-        llm = init_llm(
-            "gpt-4o-mini", proxy_client=self.proxy_client, temperature=0.7
-        )
+        llm = init_llm("gpt-4o-mini", proxy_client=self.proxy_client, temperature=0.7)
         self.assertEqual(llm.temperature, 0.7)
 
     def test_init_llm_omits_temperature_when_not_provided(self):
