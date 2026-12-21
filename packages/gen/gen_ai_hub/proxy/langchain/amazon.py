@@ -188,8 +188,7 @@ class BedrockEmbeddings(AICoreBedrockBaseModel, BedrockEmbeddings_):
 
 
 def _build_converse_params(model_name: str, **params: Any) -> Dict[str, Any]:
-    """Builds the ChatBedrockConverse parameters.
-    """
+    """Builds the ChatBedrockConverse parameters."""
     if not params.get("stop_sequences"):
         params.pop("stop_sequences", None)
     top_k = params.pop("top_k", None)
