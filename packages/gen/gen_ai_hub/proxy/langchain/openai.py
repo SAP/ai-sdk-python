@@ -1,5 +1,6 @@
 """LangChain wrappers for OpenAI models via Generative AI Hub."""
 
+import logging
 import re
 from typing import Any, Dict, Optional
 
@@ -352,41 +353,32 @@ class OpenAIEmbeddings(ProxyOpenAI, OpenAIEmbeddings_):
 
 
 def init_chat_model(
-    proxy_client: BaseProxyClient,
-    deployment: BaseDeployment,
-    temperature: Optional[float] = None,
-    max_tokens: Optional[int] = None,
-    top_k: Optional[int] = None,
-    top_p: Optional[float] = None,
+    proxy_client: BaseProxyClient, deployment: BaseDeployment, **kwargs: Any
 ):
     """Initialize the ChatOpenAI model.
+
+    All keyword arguments are passed on to `ChatOpenAI` as they are, except ``top_k``
+    which is not supported by the OpenAI API and therefore not passed on.
 
     :param proxy_client: the proxy client
     :type proxy_client: BaseProxyClient
     :param deployment: the deployment
     :type deployment: BaseDeployment
-    :param temperature: the sampling temperature. Forwarded only when not None so
-        that models rejecting temperature (e.g. reasoning models) work by default.
-    :type temperature: Optional[float], optional
-    :param max_tokens: the maximum tokens; if None, the model default is used
-    :type max_tokens: Optional[int], optional
-    :param top_k: the top k; if None, the model default is used
-    :type top_k: Optional[int], optional
-    :param top_p: the top p; if None, the model default is used
-    :type top_p: Optional[float], optional
+    :param kwargs: model parameters, all optional. Parameters that are not set are
+        not passed on, so the model defaults are used.
     :return: the ChatOpenAI model
     :rtype: ChatOpenAI
     """
+    params = dict(kwargs)
+    if "top_k" in params:
+        logging.warning(
+            "top_k is not supported for OpenAI models; not passing top_k on."
+        )
+        params.pop("top_k")
 
-    chat_kwargs = dict(
-        deployment_id=deployment.deployment_id,
-        proxy_client=proxy_client,
-        max_tokens=max_tokens,
-        top_p=top_p,
+    return ChatOpenAI(
+        deployment_id=deployment.deployment_id, proxy_client=proxy_client, **params
     )
-    if temperature is not None:
-        chat_kwargs["temperature"] = temperature
-    return ChatOpenAI(**chat_kwargs)
 
 
 def init_embedding_model(proxy_client: BaseProxyClient, deployment: BaseDeployment):

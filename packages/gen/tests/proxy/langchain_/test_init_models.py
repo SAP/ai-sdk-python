@@ -110,6 +110,132 @@ class TestInitModels(unittest.TestCase):
             initiated_model = init_llm(model_name, proxy_client=self.proxy_client)
             self.assertIsInstance(initiated_model, model_class)
 
+    def _recording_init_func(self):
+        calls = []
+
+        def init_func(proxy_client, deployment, **kwargs):
+            calls.append(kwargs)
+            return object()
+
+        return init_func, calls
+
+    def test_init_llm_forwards_all_parameters_unfiltered(self):
+        init_func, calls = self._recording_init_func()
+        init_llm("gpt-5", proxy_client=self.proxy_client, init_func=init_func)
+        self.assertEqual(calls[-1], {})
+
+        params = {
+            "temperature": 0.2,
+            "max_tokens": 5,
+            "top_k": 3,
+            "top_p": 0.9,
+            "stop_sequences": ["x"],
+            "model_id": "",
+            "config": "my-config",
+            "any_new_hyperparameter": 42,
+        }
+        init_llm("gpt-5", proxy_client=self.proxy_client, init_func=init_func, **params)
+        self.assertEqual(calls[-1], params)
+
+    def test_init_llm_does_not_forward_model_identification(self):
+        init_func, calls = self._recording_init_func()
+        init_llm(
+            model_name="gpt-5",
+            deployment_id="gpt-5-deployment_id",
+            proxy_client=self.proxy_client,
+            init_func=init_func,
+            max_tokens=5,
+        )
+        self.assertEqual(calls[-1], {"max_tokens": 5})
+        init_llm(
+            "gpt-5", proxy_client=self.proxy_client, init_func=init_func, max_tokens=5
+        )
+        self.assertEqual(calls[-1], {"max_tokens": 5})
+
+    def test_unset_parameters_are_not_passed_to_model_classes(self):
+        """Parameters the caller did not set must not be handed to the model class,
+        so that the model's own defaults are used."""
+        cases = [
+            ("gpt-5", openai, "ChatOpenAI"),
+            ("gemini-2.5-flash-lite", google_genai, "ChatGoogleGenerativeAI"),
+            ("amazon--nova-micro", amazon, "ChatBedrockConverse"),
+        ]
+        for model_name, module, class_name in cases:
+            with self.subTest(model=model_name):
+                with unittest.mock.patch.object(module, class_name) as model_class:
+                    init_llm(model_name, proxy_client=self.proxy_client)
+                passed = model_class.call_args.kwargs
+                for param in (
+                    "temperature",
+                    "max_tokens",
+                    "max_output_tokens",
+                    "top_k",
+                    "top_p",
+                    "stop_sequences",
+                    "model_id",
+                    "config",
+                ):
+                    self.assertNotIn(param, passed)
+
+    def test_init_llm_parameters_reach_amazon_model(self):
+        model = init_llm(
+            "amazon--nova-micro",
+            proxy_client=self.proxy_client,
+            temperature=0.5,
+            max_tokens=10,
+            top_p=0.8,
+            top_k=4,
+            stop_sequences=["stop"],
+        )
+        self.assertEqual(model.temperature, 0.5)
+        self.assertEqual(model.max_tokens, 10)
+        self.assertEqual(model.top_p, 0.8)
+        self.assertEqual(model.stop_sequences, ["stop"])
+        self.assertEqual(
+            model.additional_model_request_fields, {"inferenceConfig": {"topK": 4}}
+        )
+
+    def test_init_llm_parameters_reach_google_model(self):
+        model = init_llm(
+            "gemini-2.5-flash-lite",
+            proxy_client=self.proxy_client,
+            temperature=0.5,
+            max_tokens=10,
+            top_k=4,
+            top_p=0.8,
+        )
+        self.assertEqual(model.temperature, 0.5)
+        self.assertEqual(model.max_output_tokens, 10)
+        self.assertEqual(model.top_k, 4)
+        self.assertEqual(model.top_p, 0.8)
+
+    def test_init_llm_passes_additional_parameters_to_model_class(self):
+        """Parameters without special handling are handed to the model class as they are."""
+        cases = [
+            ("gpt-5", openai, "ChatOpenAI"),
+            ("gemini-2.5-flash-lite", google_genai, "ChatGoogleGenerativeAI"),
+            ("amazon--nova-micro", amazon, "ChatBedrockConverse"),
+        ]
+        for model_name, module, class_name in cases:
+            with self.subTest(model=model_name):
+                with unittest.mock.patch.object(module, class_name) as model_class:
+                    init_llm(
+                        model_name,
+                        proxy_client=self.proxy_client,
+                        seed=7,
+                        temperature=0.3,
+                    )
+                passed = model_class.call_args.kwargs
+                self.assertEqual(passed["seed"], 7)
+                self.assertEqual(passed["temperature"], 0.3)
+
+    def test_init_llm_openai_does_not_pass_top_k(self):
+        with unittest.mock.patch.object(openai, "ChatOpenAI") as model_class:
+            init_llm("gpt-5", proxy_client=self.proxy_client, top_k=3, top_p=0.5)
+        passed = model_class.call_args.kwargs
+        self.assertNotIn("top_k", passed)
+        self.assertEqual(passed["top_p"], 0.5)
+
     def test_non_existing_model(self):
         with pytest.raises(ValueError):
             init_llm("michelangelo-1475", proxy_client=self.proxy_client)

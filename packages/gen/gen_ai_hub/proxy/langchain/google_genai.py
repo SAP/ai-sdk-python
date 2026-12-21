@@ -1,6 +1,6 @@
 """Drop-in replacements for langchain_google_genai models with SAP AI Core integration."""
 
-from typing import Optional
+from typing import Any, Optional
 
 from langchain_google_genai import ChatGoogleGenerativeAI as ChatGoogleGenerativeAI_
 from langchain_google_genai import (
@@ -142,12 +142,7 @@ class GoogleGenerativeAIEmbeddings(
 
 
 def init_chat_model(
-    proxy_client: BaseProxyClient,
-    deployment: Deployment,
-    temperature: Optional[float] = None,
-    max_tokens: Optional[int] = None,
-    top_k: Optional[int] = None,
-    top_p: Optional[float] = None,
+    proxy_client: BaseProxyClient, deployment: Deployment, **kwargs: Any
 ):
     """Initialize a ChatGoogleGenerativeAI model with the given parameters.
 
@@ -155,29 +150,22 @@ def init_chat_model(
     :type proxy_client: BaseProxyClient
     :param deployment: deployment information for the model
     :type deployment: Deployment
-    :param temperature: sampling temperature; if None, the model default is used
-    :type temperature: Optional[float], optional
-    :param max_tokens: maximum number of tokens to generate; if None, the model default is used
-    :type max_tokens: Optional[int], optional
-    :param top_k: k for top-k sampling, defaults to None
-    :type top_k: Optional[int], optional
-    :param top_p: p for nucleus sampling; if None, the model default is used
-    :type top_p: Optional[float], optional
+    :param kwargs: model parameters, all optional. Parameters that are not set are
+        not passed on, so the model defaults are used. ``max_tokens`` is passed on as
+        ``max_output_tokens``, all other parameters are passed on as they are.
     :return: initialized ChatGoogleGenerativeAI model
     :rtype: ChatGoogleGenerativeAI
     """
+    params = dict(kwargs)
+    if "max_tokens" in params:
+        params["max_output_tokens"] = params.pop("max_tokens")
 
-    chat_kwargs = dict(
+    return ChatGoogleGenerativeAI(
         model=deployment.model_name,
         deployment_id=deployment.deployment_id,
         proxy_client=proxy_client,
-        max_output_tokens=max_tokens,
-        top_k=top_k,
-        top_p=top_p,
+        **params,
     )
-    if temperature is not None:
-        chat_kwargs["temperature"] = temperature
-    return ChatGoogleGenerativeAI(**chat_kwargs)
 
 
 def init_embedding_model(proxy_client: BaseProxyClient, deployment: Deployment):

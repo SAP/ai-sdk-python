@@ -175,6 +175,23 @@ class TestOpenAILangchain(unittest.TestCase):
         llm = init_llm("gpt-4o-mini", proxy_client=self.proxy_client)
         self.assertIsNone(llm.temperature)
 
+    def test_init_llm_passes_parameters_and_drops_top_k(self):
+        # top_k is not supported by OpenAI, other parameters reach the model.
+        from gen_ai_hub.proxy.langchain.init_models import init_llm
+
+        llm = init_llm(
+            "gpt-4o-mini",
+            proxy_client=self.proxy_client,
+            max_tokens=10,
+            top_k=3,
+            top_p=0.5,
+            seed=42,
+        )
+        self.assertEqual(llm.max_tokens, 10)
+        self.assertEqual(llm.top_p, 0.5)
+        self.assertEqual(llm.seed, 42)
+        self.assertNotIn("top_k", llm.model_kwargs)
+
     def test_max_completion_token(self):
         unexpected_keyword_exception_message = "got an unexpected keyword argument"
         with self.assertRaises(TypeError) as cm:
