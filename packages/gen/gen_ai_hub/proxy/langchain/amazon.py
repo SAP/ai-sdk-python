@@ -189,27 +189,22 @@ class BedrockEmbeddings(AICoreBedrockBaseModel, BedrockEmbeddings_):
 
 def _build_converse_params(model_name: str, **params: Any) -> Dict[str, Any]:
     """Builds the ChatBedrockConverse parameters.
-
-    ``top_k`` is not a parameter of ChatBedrockConverse, so it is taken out of params
-    and sent via additional_model_request_fields in the native format of the model.
-    All other parameters are returned as they are. An empty stop_sequences is dropped
-    so the model default is used.
     """
     if not params.get("stop_sequences"):
         params.pop("stop_sequences", None)
     top_k = params.pop("top_k", None)
-    additional_fields = None
     if top_k is not None:
+        fields = dict(params.get("additional_model_request_fields") or {})
         if model_name.startswith("anthropic"):
-            additional_fields = {"top_k": top_k}
+            params["additional_model_request_fields"] = {"top_k": top_k, **fields}
         elif model_name.startswith("amazon--nova"):
-            additional_fields = {"inferenceConfig": {"topK": top_k}}
+            inference_config = {"topK": top_k, **fields.get("inferenceConfig", {})}
+            params["additional_model_request_fields"] = {
+                **fields,
+                "inferenceConfig": inference_config,
+            }
         else:
-            logging.warning(
-                "top_k is not supported here; ignoring top_k value."
-            )
-    if additional_fields:
-        params["additional_model_request_fields"] = additional_fields
+            logging.warning("top_k is not supported here; ignoring top_k value.")
     return params
 
 
@@ -245,9 +240,7 @@ def _build_bedrock_model_kwargs(
         }
     else:  # Amazon Titan text models
         if top_k is not None:
-            logging.warning(
-                "Top_k is not supported here. Ignoring top_k value."
-            )
+            logging.warning("Top_k is not supported here. Ignoring top_k value.")
         params = {
             "temperature": temperature,
             "topP": top_p,
@@ -272,7 +265,8 @@ def init_chat_model(
     :return: the initialized chat model
     :rtype: ChatBedrock
     """
-    model_kwargs = _build_bedrock_model_kwargs(
+    caller_model_kwargs = kwargs.pop("model_kwargs", None) or {}
+    sampling_params = _build_bedrock_model_kwargs(
         deployment=deployment,
         temperature=kwargs.pop("temperature", None),
         max_tokens=kwargs.pop("max_tokens", None),
@@ -285,7 +279,7 @@ def init_chat_model(
         model_name=deployment.model_name,
         deployment_id=deployment.deployment_id,
         proxy_client=proxy_client,
-        model_kwargs=model_kwargs,
+        model_kwargs=sampling_params | caller_model_kwargs,
         **kwargs,
     )
 
