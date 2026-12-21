@@ -206,7 +206,7 @@ def _build_converse_params(model_name: str, **params: Any) -> Dict[str, Any]:
             additional_fields = {"inferenceConfig": {"topK": top_k}}
         else:
             logging.warning(
-                "top_k is not supported for this Amazon Bedrock model; ignoring top_k value."
+                "top_k is not supported here; ignoring top_k value."
             )
     if additional_fields:
         params["additional_model_request_fields"] = additional_fields
@@ -246,7 +246,7 @@ def _build_bedrock_model_kwargs(
     else:  # Amazon Titan text models
         if top_k is not None:
             logging.warning(
-                "Top_k is not supported for Amazon Bedrock model. Ignoring top_k value."
+                "Top_k is not supported here. Ignoring top_k value."
             )
         params = {
             "temperature": temperature,
