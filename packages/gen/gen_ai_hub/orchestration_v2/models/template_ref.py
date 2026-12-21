@@ -3,10 +3,10 @@ Module for template reference models.
 """
 
 from typing import Literal, Optional
-from gen_ai_hub._base_model import NoAdditionalPropertiesBaseModel
+from gen_ai_hub._base_model import ModelDumpMixin, NoAdditionalPropertiesBaseModel
 
 
-class TemplateRefByID(NoAdditionalPropertiesBaseModel):
+class TemplateRefByID(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Represents a prompt template reference for generating prompts or conversations.
     Args:
@@ -21,7 +21,7 @@ class TemplateRefByID(NoAdditionalPropertiesBaseModel):
     scope: Optional[Literal["resource_group", "tenant"]] = "tenant"
 
 
-class TemplateRefByScenarioNameVersion(NoAdditionalPropertiesBaseModel):
+class TemplateRefByScenarioNameVersion(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Represents a prompt template reference for generating prompts or conversations.
     Args:
@@ -43,7 +43,7 @@ class TemplateRefByScenarioNameVersion(NoAdditionalPropertiesBaseModel):
     scope: Optional[Literal["resource_group", "tenant"]] = "tenant"
 
 
-class TemplateRef(NoAdditionalPropertiesBaseModel):
+class TemplateRef(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     template_ref: TemplateRefByID | TemplateRefByScenarioNameVersion
 
 

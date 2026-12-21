@@ -6,10 +6,10 @@ from typing import Literal
 
 from pydantic import Field
 
-from gen_ai_hub._base_model import DefaultBaseModel
+from gen_ai_hub._base_model import DefaultBaseModel, ModelDumpMixin
 
 
-class BatchInput(DefaultBaseModel):
+class BatchInput(ModelDumpMixin, DefaultBaseModel):
     """Input configuration for a batch job.
 
     Points to the ``.jsonl`` file in an object store that contains the
@@ -23,7 +23,7 @@ class BatchInput(DefaultBaseModel):
     uri: str = Field(..., description="Input file URI (must be a .jsonl file)")
 
 
-class BatchOutput(DefaultBaseModel):
+class BatchOutput(ModelDumpMixin, DefaultBaseModel):
     """Output configuration for a batch job.
 
     Points to the directory in an object store where results will be written
@@ -37,7 +37,7 @@ class BatchOutput(DefaultBaseModel):
     uri: str = Field(..., description="Output directory URI")
 
 
-class BatchSpec(DefaultBaseModel):
+class BatchSpec(ModelDumpMixin, DefaultBaseModel):
     """Specification of the LLM to use for a batch job.
 
     :param provider: LLM provider name as registered in SAP AI Core
@@ -52,7 +52,7 @@ class BatchSpec(DefaultBaseModel):
     model: str = Field(..., description="Model name")
 
 
-class BatchCreateRequest(DefaultBaseModel):
+class BatchCreateRequest(ModelDumpMixin, DefaultBaseModel):
     """Request body sent to ``POST /llm-batch-service/v1/batches``.
 
     Describes a new batch processing job: where to read input from, where to

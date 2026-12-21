@@ -12,7 +12,7 @@ from gen_ai_hub.orchestration_v2.models.azure_content_filter import (
     AzureContentSafetyOutput,
     AzureContentFilter,
 )
-from gen_ai_hub._base_model import NoAdditionalPropertiesBaseModel
+from gen_ai_hub._base_model import ModelDumpMixin, NoAdditionalPropertiesBaseModel
 from gen_ai_hub.orchestration_v2.models.granite_guardian_filter import (
     GraniteGuardian41Filter,
 )
@@ -39,7 +39,7 @@ class ContentFilterProvider(str, Enum):
     GRANITE_GUARDIAN_4_1 = "granite_guardian_4_1"
 
 
-class ContentFilter(NoAdditionalPropertiesBaseModel):
+class ContentFilter(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Base class for content filtering configurations.
 
@@ -87,7 +87,7 @@ class AzureContentSafetyOutputFilterConfig(ContentFilter):
     config: Optional[AzureContentSafetyOutput] = None
 
 
-class FilteringStreamOptions(NoAdditionalPropertiesBaseModel):
+class FilteringStreamOptions(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     overlap: Number of characters that should be additionally sent to content filtering services
     from previous chunks as additional context.

@@ -10,7 +10,7 @@ from typing import Literal, Optional
 
 from pydantic import Field
 
-from gen_ai_hub._base_model import NoAdditionalPropertiesBaseModel
+from gen_ai_hub._base_model import ModelDumpMixin, NoAdditionalPropertiesBaseModel
 from gen_ai_hub.orchestration_v2.models.cache_control import CacheControl
 
 
@@ -63,7 +63,7 @@ def python_type_to_json_type(py_type):
     return {"type": "string"}
 
 
-class ChatCompletionTool(NoAdditionalPropertiesBaseModel):
+class ChatCompletionTool(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """A tool the model may call, identified by type ``"function"``.
 
     Args:
@@ -75,7 +75,7 @@ class ChatCompletionTool(NoAdditionalPropertiesBaseModel):
     cache_control: Optional[CacheControl] = None
 
 
-class FunctionObject(NoAdditionalPropertiesBaseModel):
+class FunctionObject(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """A function definition used inside a ``FunctionTool``.
 
     Args:

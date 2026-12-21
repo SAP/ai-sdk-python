@@ -6,10 +6,10 @@ from typing import List, Optional
 
 from pydantic import model_validator
 
-from gen_ai_hub._base_model import NoAdditionalPropertiesBaseModel
+from gen_ai_hub._base_model import ModelDumpMixin, NoAdditionalPropertiesBaseModel
 
 
-class GlobalStreamOptions(NoAdditionalPropertiesBaseModel):
+class GlobalStreamOptions(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Represents options for streaming content generation.
     Args:

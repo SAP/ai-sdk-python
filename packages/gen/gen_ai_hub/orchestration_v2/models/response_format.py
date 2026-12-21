@@ -8,7 +8,7 @@ from typing import Optional
 
 from pydantic import Field, field_validator
 
-from gen_ai_hub._base_model import NoAdditionalPropertiesBaseModel
+from gen_ai_hub._base_model import ModelDumpMixin, NoAdditionalPropertiesBaseModel
 
 
 class ResponseFormatType(str, Enum):
@@ -30,7 +30,7 @@ class ResponseFormatType(str, Enum):
     JSON_SCHEMA = "json_schema"
 
 
-class ResponseFormatText(NoAdditionalPropertiesBaseModel):
+class ResponseFormatText(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Response format that the model output should adhere to.
     """
@@ -38,7 +38,7 @@ class ResponseFormatText(NoAdditionalPropertiesBaseModel):
     type_: ResponseFormatType = Field(default=ResponseFormatType.TEXT, alias="type")
 
 
-class ResponseFormatJsonObject(NoAdditionalPropertiesBaseModel):
+class ResponseFormatJsonObject(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Response format JSON Object that the model output should adhere to.
     """
@@ -48,7 +48,7 @@ class ResponseFormatJsonObject(NoAdditionalPropertiesBaseModel):
     )
 
 
-class JSONResponseSchema(NoAdditionalPropertiesBaseModel):
+class JSONResponseSchema(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Response format JSON Schema that the model output should adhere to.
 
@@ -98,7 +98,7 @@ class JSONResponseSchema(NoAdditionalPropertiesBaseModel):
         return name
 
 
-class ResponseFormatJsonSchema(NoAdditionalPropertiesBaseModel):
+class ResponseFormatJsonSchema(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     type_: ResponseFormatType = Field(
         default=ResponseFormatType.JSON_SCHEMA, alias="type"
     )

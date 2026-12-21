@@ -4,10 +4,10 @@ Granite Guardian 4.1 Content Filter Model
 
 from typing import Optional
 
-from gen_ai_hub._base_model import NoAdditionalPropertiesBaseModel
+from gen_ai_hub._base_model import ModelDumpMixin, NoAdditionalPropertiesBaseModel
 
 
-class GraniteGuardian41Categories(NoAdditionalPropertiesBaseModel):
+class GraniteGuardian41Categories(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Granite Guardian 4.1 content criteria to evaluate.
 
@@ -39,7 +39,7 @@ class GraniteGuardian41Categories(NoAdditionalPropertiesBaseModel):
     unethical_behavior: bool = False
 
 
-class GraniteGuardian41Filter(NoAdditionalPropertiesBaseModel):
+class GraniteGuardian41Filter(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Configuration for the IBM Granite Guardian 4.1 filter provider.
 

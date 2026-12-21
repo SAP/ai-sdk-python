@@ -7,7 +7,11 @@ from typing import Optional, Dict, List, Union
 
 from pydantic import Field
 
-from gen_ai_hub._base_model import DefaultBaseModel, NoAdditionalPropertiesBaseModel
+from gen_ai_hub._base_model import (
+    DefaultBaseModel,
+    ModelDumpMixin,
+    NoAdditionalPropertiesBaseModel,
+)
 from gen_ai_hub.orchestration_v2.models.data_masking import MaskingModuleConfig
 
 
@@ -59,7 +63,7 @@ class EmbeddingsInputType(str, Enum):
     IMAGE = "image"
 
 
-class EmbeddingsModelParams(DefaultBaseModel):
+class EmbeddingsModelParams(ModelDumpMixin, DefaultBaseModel):
     """
     Additional parameters for generating embeddings.
 
@@ -74,7 +78,7 @@ class EmbeddingsModelParams(DefaultBaseModel):
     normalize: Optional[bool] = None
 
 
-class EmbeddingsModelDetails(NoAdditionalPropertiesBaseModel):
+class EmbeddingsModelDetails(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     The model and parameters to be used for generating embeddings.
 
@@ -93,7 +97,7 @@ class EmbeddingsModelDetails(NoAdditionalPropertiesBaseModel):
     max_retries: Optional[int] = Field(default=2, ge=0, le=5)
 
 
-class EmbeddingsModelConfig(NoAdditionalPropertiesBaseModel):
+class EmbeddingsModelConfig(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Configuration for the embeddings model.
 
@@ -104,7 +108,7 @@ class EmbeddingsModelConfig(NoAdditionalPropertiesBaseModel):
     model: EmbeddingsModelDetails
 
 
-class EmbeddingsModuleConfigs(NoAdditionalPropertiesBaseModel):
+class EmbeddingsModuleConfigs(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Module configurations for the embeddings endpoint.
 
@@ -117,7 +121,7 @@ class EmbeddingsModuleConfigs(NoAdditionalPropertiesBaseModel):
     masking: Optional[MaskingModuleConfig] = None
 
 
-class EmbeddingsOrchestrationConfig(NoAdditionalPropertiesBaseModel):
+class EmbeddingsOrchestrationConfig(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Configuration for the Embeddings Orchestration endpoint.
 
@@ -128,7 +132,7 @@ class EmbeddingsOrchestrationConfig(NoAdditionalPropertiesBaseModel):
     modules: EmbeddingsModuleConfigs
 
 
-class EmbeddingsInput(NoAdditionalPropertiesBaseModel):
+class EmbeddingsInput(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Input for the embeddings endpoint.
 
@@ -201,7 +205,7 @@ class EmbeddingsPostResponse(NoAdditionalPropertiesBaseModel):
     final_result: EmbeddingsResponse
 
 
-class EmbeddingsRequest(NoAdditionalPropertiesBaseModel):
+class EmbeddingsRequest(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Request body for the embeddings endpoint.
 

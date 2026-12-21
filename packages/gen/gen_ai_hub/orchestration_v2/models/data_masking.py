@@ -8,7 +8,7 @@ from typing import Optional, Union, List
 
 from pydantic import Field, model_validator
 
-from gen_ai_hub._base_model import NoAdditionalPropertiesBaseModel
+from gen_ai_hub._base_model import ModelDumpMixin, NoAdditionalPropertiesBaseModel
 
 
 class DataMaskingProviderName(str, Enum):
@@ -128,7 +128,7 @@ class ProfileEntity(str, Enum):
     ETHNICITY = "profile-ethnicity"
 
 
-class DPIMethodConstant(NoAdditionalPropertiesBaseModel):
+class DPIMethodConstant(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Replaces the entity with the specified value followed by an incrementing number
     """
@@ -137,7 +137,7 @@ class DPIMethodConstant(NoAdditionalPropertiesBaseModel):
     value: str
 
 
-class DPIMethodFabricatedData(NoAdditionalPropertiesBaseModel):
+class DPIMethodFabricatedData(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Replaces the entity with a randomly generated value appropriate to its type.
     """
@@ -145,7 +145,7 @@ class DPIMethodFabricatedData(NoAdditionalPropertiesBaseModel):
     method: str = "fabricated_data"
 
 
-class DPICustomEntity(NoAdditionalPropertiesBaseModel):
+class DPICustomEntity(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     regex: Regular expression to match the entity
     replacement_strategy: Replacement strategy to be used for the entity
@@ -155,7 +155,7 @@ class DPICustomEntity(NoAdditionalPropertiesBaseModel):
     replacement_strategy: DPIMethodConstant
 
 
-class DPIStandardEntity(NoAdditionalPropertiesBaseModel):
+class DPIStandardEntity(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     type: Standard entity type to be masked
     replacement_strategy: Replacement strategy to be used for the entity
@@ -167,7 +167,7 @@ class DPIStandardEntity(NoAdditionalPropertiesBaseModel):
     ] = None
 
 
-class MaskGroundingInput(NoAdditionalPropertiesBaseModel):
+class MaskGroundingInput(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Controls whether the input to the grounding module will be masked with the configuration
     supplied in the masking module
@@ -193,7 +193,7 @@ class MaskFileInputMethod(str, Enum):
     SKIP = "skip"
 
 
-class MaskingProviderConfig(NoAdditionalPropertiesBaseModel):
+class MaskingProviderConfig(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     SAP Data Privacy Integration provider for data masking.
 
@@ -223,7 +223,7 @@ class MaskingProviderConfig(NoAdditionalPropertiesBaseModel):
     mask_file_input_method: Optional[MaskFileInputMethod] = None
 
 
-class MaskingModuleConfig(NoAdditionalPropertiesBaseModel):
+class MaskingModuleConfig(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Configuration for the data masking module.
 

@@ -11,7 +11,7 @@ from typing import Any, Optional, Union, Literal, Callable
 from pydantic import Field
 from pydantic.main import IncEx
 
-from gen_ai_hub._base_model import NoAdditionalPropertiesBaseModel
+from gen_ai_hub._base_model import ModelDumpMixin, NoAdditionalPropertiesBaseModel
 from gen_ai_hub.orchestration_v2.models.cache_control import CacheControl
 
 
@@ -32,7 +32,7 @@ class ImageDetailLevel(str, Enum):
     HIGH = "high"
 
 
-class TextPart(NoAdditionalPropertiesBaseModel):
+class TextPart(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Represents a text segment within a multimodal content block.
 
@@ -49,7 +49,7 @@ class TextPart(NoAdditionalPropertiesBaseModel):
     cache_control: Optional[CacheControl] = None
 
 
-class ImageUrl(NoAdditionalPropertiesBaseModel):
+class ImageUrl(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     A data structure holding the URL and detail level for an image.
 
@@ -63,7 +63,7 @@ class ImageUrl(NoAdditionalPropertiesBaseModel):
     detail: Optional[ImageDetailLevel] = None
 
 
-class ImagePart(NoAdditionalPropertiesBaseModel):
+class ImagePart(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Represents an image segment within a multimodal content block.
 
@@ -80,7 +80,7 @@ class ImagePart(NoAdditionalPropertiesBaseModel):
     cache_control: Optional[CacheControl] = None
 
 
-class FileContent(NoAdditionalPropertiesBaseModel):
+class FileContent(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     A data structure holding the data and name for a file.
 
@@ -94,7 +94,7 @@ class FileContent(NoAdditionalPropertiesBaseModel):
     filename: Optional[str] = None
 
 
-class FilePart(NoAdditionalPropertiesBaseModel):
+class FilePart(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Represents a file segment within a multimodal content block.
 

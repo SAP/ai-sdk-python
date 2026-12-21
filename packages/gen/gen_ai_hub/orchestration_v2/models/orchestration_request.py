@@ -1,7 +1,7 @@
 from typing import List, Optional
 from pydantic import model_validator
 
-from gen_ai_hub._base_model import NoAdditionalPropertiesBaseModel
+from gen_ai_hub._base_model import ModelDumpMixin, NoAdditionalPropertiesBaseModel
 from gen_ai_hub.orchestration_v2.models.config import (
     OrchestrationConfig,
     OrchestrationConfigReference,
@@ -10,7 +10,7 @@ from gen_ai_hub.orchestration_v2.models.config import (
 from gen_ai_hub.orchestration_v2.models.message import ChatMessage
 
 
-class CompletionPostRequest(NoAdditionalPropertiesBaseModel):
+class CompletionPostRequest(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Represents a request for the orchestration process, including configuration,
     template values, and message history.

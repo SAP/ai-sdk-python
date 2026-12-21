@@ -1,10 +1,14 @@
 """
 Shared Pydantic base models for all `gen_ai_hub` models.
 
-At runtime, both base models use `extra="allow"` meaning unknown fields are kept during validation.
+At runtime, `DefaultBaseModel` and `NoAdditionalPropertiesBaseModel` use `extra="allow"`,
+meaning unknown fields are kept during validation.
 
 `NoAdditionalPropertiesBaseModel` sets `extra="forbid"` during type checking (but not at runtime)
 and should be used for models with schemas with `additionalProperties: false`.
+
+`ModelDumpMixin` can be mixed in alongside a base model for models whose `model_dump()`
+should default to `by_alias=True` and `exclude_none=True`.
 """
 
 from typing import TYPE_CHECKING
@@ -18,13 +22,20 @@ class DefaultBaseModel(BaseModel):
 
     - `extra="allow"` keeps unknown fields, since the API may add new
       attributes to its responses.
+    """
+
+    model_config = ConfigDict(extra="allow", frozen=False)
+
+
+class ModelDumpMixin(BaseModel):
+    """
+    Mixin that overrides `model_dump` to default `by_alias=True` and `exclude_none=True`.
+
     - `exclude_none=True` ensures optional fields that were not provided are
       omitted from the payload instead of being serialized as None.
     - `by_alias=True` guarantees aliases are used during serialization, which is
       required because some API field names conflict with Pydantic's built-ins.
     """
-
-    model_config = ConfigDict(extra="allow", frozen=False)
 
     def model_dump(self, **kwargs):
         """Dumps the model to a dictionary with default settings."""

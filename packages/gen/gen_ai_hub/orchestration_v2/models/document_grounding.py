@@ -7,7 +7,7 @@ from typing import List, Literal, Optional, Union
 
 from pydantic import Field, model_validator, ValidationError
 
-from gen_ai_hub._base_model import NoAdditionalPropertiesBaseModel
+from gen_ai_hub._base_model import ModelDumpMixin, NoAdditionalPropertiesBaseModel
 
 
 class GroundingType(str, Enum):
@@ -27,7 +27,7 @@ class DataRepositoryType(str, Enum):
     URL = "help.sap.com"  # website supporting elastic search
 
 
-class KeyValueListPair(NoAdditionalPropertiesBaseModel):
+class KeyValueListPair(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     key: str
     value: List[str]
 
@@ -46,7 +46,7 @@ class DocumentMetadataKeyValueListPairs(KeyValueListPair):
     select_mode: Optional[List[Literal["ignoreIfKeyAbsent"]]] = None
 
 
-class GroundingSearchConfig(NoAdditionalPropertiesBaseModel):
+class GroundingSearchConfig(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """Search configuration for the data repository.
 
     Args:
@@ -68,7 +68,7 @@ class GroundingSearchConfig(NoAdditionalPropertiesBaseModel):
         return self
 
 
-class DocumentGroundingFilter(NoAdditionalPropertiesBaseModel):
+class DocumentGroundingFilter(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """Module for configuring document grounding filters.
 
     Args:
@@ -101,7 +101,7 @@ class DocumentGroundingFilter(NoAdditionalPropertiesBaseModel):
     chunk_metadata: Optional[List[KeyValueListPair]] = None
 
 
-class DocumentGroundingPlaceholders(NoAdditionalPropertiesBaseModel):
+class DocumentGroundingPlaceholders(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     input: The list of input parameters used for grounding input questions (minItems: 1).
     output: Parameter name used for grounding output.
@@ -111,7 +111,7 @@ class DocumentGroundingPlaceholders(NoAdditionalPropertiesBaseModel):
     output: str
 
 
-class DocumentGroundingConfig(NoAdditionalPropertiesBaseModel):
+class DocumentGroundingConfig(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """defines the detailed configuration for the Grounding module.
 
     Args:
@@ -127,7 +127,7 @@ class DocumentGroundingConfig(NoAdditionalPropertiesBaseModel):
     metadata_params: Optional[list[str]] = None
 
 
-class GroundingModuleConfig(NoAdditionalPropertiesBaseModel):
+class GroundingModuleConfig(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """Module for managing and applying grounding aka RAG configurations.
 
     Args:

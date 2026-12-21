@@ -10,7 +10,11 @@ from typing import Union, Optional, List
 
 from pydantic import field_validator, ValidationError
 
-from gen_ai_hub._base_model import DefaultBaseModel, NoAdditionalPropertiesBaseModel
+from gen_ai_hub._base_model import (
+    DefaultBaseModel,
+    ModelDumpMixin,
+    NoAdditionalPropertiesBaseModel,
+)
 from gen_ai_hub.orchestration_v2.models.multimodal_items import (
     ContentPart,
     ImageItem,
@@ -71,7 +75,7 @@ class MessageToolCall(DefaultBaseModel):
     function: FunctionCall
 
 
-class ReasoningBlock(NoAdditionalPropertiesBaseModel):
+class ReasoningBlock(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     The reasoning content returned by the model.
 
@@ -110,7 +114,7 @@ class Role(str, Enum):
     DEVELOPER = "developer"
 
 
-class SystemMessage(NoAdditionalPropertiesBaseModel):
+class SystemMessage(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Represents a system message in a prompt or conversation template.
 
@@ -126,7 +130,7 @@ class SystemMessage(NoAdditionalPropertiesBaseModel):
     content: Union[str, List[TextPart]]
 
 
-class UserMessage(NoAdditionalPropertiesBaseModel):
+class UserMessage(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Represents a user message in a prompt or conversation template.
 
@@ -180,7 +184,7 @@ class UserMessage(NoAdditionalPropertiesBaseModel):
         return mapped_content
 
 
-class AssistantMessage(NoAdditionalPropertiesBaseModel):
+class AssistantMessage(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Represents an assistant message in a prompt or conversation template.
 
@@ -205,13 +209,13 @@ class AssistantMessage(NoAdditionalPropertiesBaseModel):
     reasoning_content: Optional[List[ReasoningBlock]] = None
 
 
-class ToolChatMessage(NoAdditionalPropertiesBaseModel):
+class ToolChatMessage(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     role: Role = Role.TOOL
     tool_call_id: str
     content: Union[str, List[TextPart]]
 
 
-class DeveloperChatMessage(NoAdditionalPropertiesBaseModel):
+class DeveloperChatMessage(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     role: Role = Role.DEVELOPER
     content: Union[str, List[TextPart]]
 
