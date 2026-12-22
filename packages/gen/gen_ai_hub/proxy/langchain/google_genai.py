@@ -142,29 +142,49 @@ class GoogleGenerativeAIEmbeddings(
 
 
 def init_chat_model(
-    proxy_client: BaseProxyClient, deployment: Deployment, **kwargs: Any
+    proxy_client: BaseProxyClient,
+    deployment: Deployment,
+    temperature: Optional[float] = None,
+    max_tokens: Optional[int] = None,
+    top_k: Optional[int] = None,
+    top_p: Optional[float] = None,
+    **kwargs: Any,
 ):
     """Initialize a ChatGoogleGenerativeAI model with the given parameters.
+
+    Parameters left as None are not passed on, so the model defaults are used.
 
     :param proxy_client: proxy client to use for the model
     :type proxy_client: BaseProxyClient
     :param deployment: deployment information for the model
     :type deployment: Deployment
-    :param kwargs: model parameters, all optional. Parameters that are not set are
-        not passed on, so the model defaults are used. ``max_tokens`` is passed on as
-        ``max_output_tokens``, all other parameters are passed on as they are.
+    :param temperature: sampling temperature; if None, the model default is used
+    :type temperature: Optional[float], optional
+    :param max_tokens: maximum number of tokens to generate (passed on as
+        ``max_output_tokens``); if None, the model default is used
+    :type max_tokens: Optional[int], optional
+    :param top_k: k for top-k sampling; if None, the model default is used
+    :type top_k: Optional[int], optional
+    :param top_p: p for nucleus sampling; if None, the model default is used
+    :type top_p: Optional[float], optional
+    :param kwargs: additional parameters, passed on to `ChatGoogleGenerativeAI` as they are
     :return: initialized ChatGoogleGenerativeAI model
     :rtype: ChatGoogleGenerativeAI
     """
-    params = dict(kwargs)
-    if "max_tokens" in params:
-        params["max_output_tokens"] = params.pop("max_tokens")
+    params = {
+        "temperature": temperature,
+        "max_output_tokens": max_tokens,
+        "top_k": top_k,
+        "top_p": top_p,
+    }
+    params = {k: v for k, v in params.items() if v is not None}
 
     return ChatGoogleGenerativeAI(
         model=deployment.model_name,
         deployment_id=deployment.deployment_id,
         proxy_client=proxy_client,
         **params,
+        **kwargs,
     )
 
 

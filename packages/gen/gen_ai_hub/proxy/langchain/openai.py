@@ -353,31 +353,47 @@ class OpenAIEmbeddings(ProxyOpenAI, OpenAIEmbeddings_):
 
 
 def init_chat_model(
-    proxy_client: BaseProxyClient, deployment: BaseDeployment, **kwargs: Any
+    proxy_client: BaseProxyClient,
+    deployment: BaseDeployment,
+    temperature: Optional[float] = None,
+    max_tokens: Optional[int] = None,
+    top_k: Optional[int] = None,
+    top_p: Optional[float] = None,
+    **kwargs: Any,
 ):
     """Initialize the ChatOpenAI model.
 
-    All keyword arguments are passed on to `ChatOpenAI` as they are, except ``top_k``
-    which is not supported by the OpenAI API and therefore not passed on.
+    Parameters left as None are not passed on, so the model defaults are used.
 
     :param proxy_client: the proxy client
     :type proxy_client: BaseProxyClient
     :param deployment: the deployment
     :type deployment: BaseDeployment
-    :param kwargs: model parameters, all optional. Parameters that are not set are
-        not passed on, so the model defaults are used.
+    :param temperature: the sampling temperature. If not set, the model default is
+        used, so that models rejecting temperature (e.g. reasoning models) work by default
+    :type temperature: Optional[float], optional
+    :param max_tokens: the maximum tokens; if None, the model default is used
+    :type max_tokens: Optional[int], optional
+    :param top_k: not supported by the OpenAI API; ignored with a warning if set
+    :type top_k: Optional[int], optional
+    :param top_p: the top p; if None, the model default is used
+    :type top_p: Optional[float], optional
+    :param kwargs: additional parameters, passed on to `ChatOpenAI` as they are
     :return: the ChatOpenAI model
     :rtype: ChatOpenAI
     """
-    params = dict(kwargs)
-    if "top_k" in params:
+    if top_k is not None:
         logging.warning(
-            "top_k is not supported for OpenAI models; not passing top_k on."
+            "top_k is not supported for OpenAI models; ignoring top_k value."
         )
-        params.pop("top_k")
+    params = {"temperature": temperature, "max_tokens": max_tokens, "top_p": top_p}
+    params = {k: v for k, v in params.items() if v is not None}
 
     return ChatOpenAI(
-        deployment_id=deployment.deployment_id, proxy_client=proxy_client, **params
+        deployment_id=deployment.deployment_id,
+        proxy_client=proxy_client,
+        **params,
+        **kwargs,
     )
 
 
