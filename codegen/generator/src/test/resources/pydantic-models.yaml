@@ -1,0 +1,193 @@
+openapi: 3.0.3
+info:
+  title: Pydantic Models Test API
+  version: 1.0.0
+paths:
+  /nodes/{nodeName}:
+    put:
+      tags: [Nodes]
+      operationId: put_node
+      parameters:
+        - name: nodeName
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 63
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Node'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Node'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /blobs:
+    post:
+      tags: [Nodes]
+      operationId: upload_blob
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BlobPayload'
+      responses:
+        '200':
+          description: OK
+        '500':
+          $ref: '#/components/responses/ServerError'
+components:
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                $ref: '#/components/schemas/ApiError'
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                $ref: '#/components/schemas/ApiError'
+    ServerError:
+      description: Server error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                $ref: '#/components/schemas/ApiError'
+  schemas:
+    ApiError:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+    Node:
+      oneOf:
+        - $ref: '#/components/schemas/BranchNode'
+        - $ref: '#/components/schemas/LeafNode'
+      discriminator:
+        propertyName: nodeType
+        mapping:
+          BRANCH: '#/components/schemas/BranchNode'
+          LEAF: '#/components/schemas/LeafNode'
+    BranchNode:
+      type: object
+      additionalProperties: false
+      required: [nodeType, children]
+      properties:
+        nodeType: { type: string, enum: [BRANCH] }
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/Node'
+    LeafNode:
+      type: object
+      additionalProperties: false
+      required: [nodeType, value]
+      properties:
+        nodeType: { type: string, enum: [LEAF] }
+        value:
+          type: string
+          pattern: '^[a-z]+$'
+    SharedKind:
+      type: string
+      enum: [FIRST, SECOND]
+    SharedUnion:
+      oneOf:
+        - $ref: '#/components/schemas/FirstVariant'
+        - $ref: '#/components/schemas/SecondVariant'
+      discriminator:
+        propertyName: kind
+        mapping:
+          FIRST: '#/components/schemas/FirstVariant'
+          SECOND: '#/components/schemas/SecondVariant'
+    FirstVariant:
+      type: object
+      additionalProperties: false
+      required: [kind]
+      properties:
+        kind: { $ref: '#/components/schemas/SharedKind' }
+    SecondVariant:
+      type: object
+      additionalProperties: false
+      required: [kind]
+      properties:
+        kind: { $ref: '#/components/schemas/SharedKind' }
+    FallbackUnion:
+      oneOf:
+        - $ref: '#/components/schemas/PlainVariantA'
+        - $ref: '#/components/schemas/PlainVariantB'
+      discriminator:
+        propertyName: variantType
+        mapping:
+          A: '#/components/schemas/PlainVariantA'
+          B: '#/components/schemas/PlainVariantB'
+    PlainVariantA:
+      type: object
+      additionalProperties: false
+      required: [variantType]
+      properties:
+        variantType: { type: string }
+    PlainVariantB:
+      type: object
+      additionalProperties: false
+      required: [variantType]
+      properties:
+        variantType: { type: string }
+    PatchChoice:
+      anyOf:
+        - $ref: '#/components/schemas/AlphaPatch'
+        - $ref: '#/components/schemas/BetaPatch'
+    AlphaPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        alpha: { type: string }
+    BetaPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        beta: { type: string }
+    StrictBase:
+      type: object
+      additionalProperties: false
+      properties:
+        secret:
+          type: string
+          minLength: 1
+          description: Secret credential value
+    StrictChild:
+      allOf:
+        - $ref: '#/components/schemas/StrictBase'
+        - type: object
+          required: [secret]
+    BlobPayload:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        label:
+          type: string
+          minLength: 1

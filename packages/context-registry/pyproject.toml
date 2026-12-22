@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sap-ai-sdk-context-registry"
+version = "0.1.0"
+description = "SAP Cloud SDK for AI (Python): Context Registry client"
+readme = "PYPIDESCRIPTION.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "SAP SE" }]
+keywords = ["SAP AI Core", "SAP Cloud SDK for AI", "Context Registry"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+# The generated client requires Python 3.12+ (PEP 695 union type aliases).
+requires-python = ">=3.12"
+# Runtime dependencies of the generated client (python generator, httpx library).
+dependencies = [
+    "httpx>=0.28.1",
+    "pydantic>=2.11",
+    "python-dateutil>=2.8.2",
+    "typing-extensions>=4.7.1",
+]
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0", "pytest-cov==7.1.0", "respx==0.23.1"]
+
+[project.urls]
+Homepage = "https://www.sap.com/"
+Download = "https://pypi.python.org/pypi/sap-ai-sdk-context-registry"
+
+[tool.setuptools.packages.find]
+include = ["sap_ai_sdk_context_registry*"]
+
+[tool.setuptools.package-data]
+"*" = ["py.typed"]

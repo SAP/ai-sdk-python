@@ -139,3 +139,9 @@ dmypy.json
 # Claude Code local config
 .claude/
 /docs/agents/*.md
+
+# Java / Maven (codegen/)
+.classpath
+.project
+.settings/
+.factorypath

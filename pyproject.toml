@@ -11,6 +11,7 @@ dev = ["pip-licenses>=5.5.5", "commitizen>=4", "sphinx>=7.0.0", "furo>=2025.12.1
 sap-ai-sdk-base = { workspace = true }
 sap-ai-sdk-core = { workspace = true }
 sap-ai-sdk-gen = { workspace = true }
+sap-ai-sdk-context-registry = { workspace = true }
 
 [tool.uv.workspace]
 members = [
@@ -29,6 +30,10 @@ ignore-packages = ["pylint", "astroid"]
 markers = [
     "bedrock: mark a test as a bedrock test running in a different environment",
 ]
+
+[tool.ruff]
+# Generated clients are not hand-formatted, see codegen/README.md
+extend-exclude = ["**/_generated/**"]
 
 [tool.ruff.format]
 skip-magic-trailing-comma = true

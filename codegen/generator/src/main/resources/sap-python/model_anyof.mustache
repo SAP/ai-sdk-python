@@ -1,0 +1,20 @@
+from __future__ import annotations
+from typing import Optional, Union
+{{#vendorExtensions.x-py-other-imports}}
+{{{.}}}
+{{/vendorExtensions.x-py-other-imports}}
+{{#vendorExtensions.x-py-model-imports}}
+{{{.}}}
+{{/vendorExtensions.x-py-model-imports}}
+
+type {{classname}} = {{#isNullable}}Optional[{{/isNullable}}Union[
+{{#anyOf}}
+    {{{.}}},
+{{/anyOf}}
+]{{#isNullable}}]{{/isNullable}}
+{{#vendorExtensions.x-py-postponed-model-imports.size}}
+
+{{#vendorExtensions.x-py-postponed-model-imports}}
+{{{.}}}
+{{/vendorExtensions.x-py-postponed-model-imports}}
+{{/vendorExtensions.x-py-postponed-model-imports.size}}

@@ -1,0 +1,37 @@
+openapi: 3.0.3
+info:
+  title: Test API
+  version: 1.0.0
+servers:
+  - url: https://example.com/original
+paths:
+  /vectors/search:
+    post:
+      tags: [Vector]
+      operationId: Vector.search_vectors_v1_post
+      x-sap-cloud-sdk-operation-name: search
+      responses:
+        '200':
+          description: OK
+  /retrieval/search:
+    post:
+      tags: [Retrieval]
+      operationId: Retrieval.search_retrieval_v1_post
+      x-sap-cloud-sdk-operation-name: search
+      responses:
+        '200':
+          description: OK
+  /items:
+    get:
+      tags: [Vector]
+      operationId: list_items_v1_items_get
+      x-sap-cloud-sdk-operation-name: getAllItems
+      responses:
+        '200':
+          description: OK
+    post:
+      tags: [Vector]
+      operationId: create_item_v1_items_post
+      responses:
+        '200':
+          description: OK

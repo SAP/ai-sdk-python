@@ -1,0 +1,226 @@
+from __future__ import annotations
+{{#vendorExtensions.x-sap-needs-re}}
+import re
+{{/vendorExtensions.x-sap-needs-re}}
+
+{{#vendorExtensions.x-py-other-imports}}
+{{{.}}}
+{{/vendorExtensions.x-py-other-imports}}
+{{#vendorExtensions.x-py-model-imports}}
+{{{.}}}
+{{/vendorExtensions.x-py-model-imports}}
+{{#minProperties}}
+from pydantic import model_validator
+from typing import Self
+{{/minProperties}}
+{{#vendorExtensions.x-py-has-public-name-properties}}
+from typing import TYPE_CHECKING
+{{/vendorExtensions.x-py-has-public-name-properties}}
+
+
+class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}BaseModel{{/parent}}):
+    """
+    {{#description}}{{{description}}}{{/description}}{{^description}}{{{classname}}}{{/description}}
+    """
+{{#vars}}
+    {{name}}: {{{vendorExtensions.x-py-typing}}}
+{{/vars}}
+{{#vars}}
+    {{#vendorExtensions.x-regex}}
+
+    @field_validator('{{{name}}}', mode="before")
+    def {{{name}}}_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        {{^required}}
+        if value is None:
+            return value
+
+        {{/required}}
+        {{#required}}
+        {{#isNullable}}
+        if value is None:
+            return value
+
+        {{/isNullable}}
+        {{/required}}
+        if isinstance(value, str) and not re.match(r"{{{.}}}", value{{#vendorExtensions.x-modifiers}}, re.{{{.}}}{{/vendorExtensions.x-modifiers}}):
+            raise ValueError(r"must validate the regular expression {{{vendorExtensions.x-pattern}}}")
+        return value
+    {{/vendorExtensions.x-regex}}
+    {{#isEnum}}
+    {{^vendorExtensions.x-sap-literal-enum}}
+
+    @field_validator('{{{name}}}')
+    def {{{name}}}_validate_enum(cls, value):
+        """Validates the enum"""
+        {{^required}}
+        if value is None:
+            return value
+
+        {{/required}}
+        {{#required}}
+        {{#isNullable}}
+        if value is None:
+            return value
+
+        {{/isNullable}}
+        {{/required}}
+        {{#isContainer}}
+        {{#isArray}}
+        for i in value:
+            if i not in set([{{#allowableValues}}{{#enumVars}}{{{value}}}{{^-last}}, {{/-last}}{{/enumVars}}{{/allowableValues}}]):
+                raise ValueError("each list item must be one of ({{#allowableValues}}{{#enumVars}}{{{value}}}{{^-last}}, {{/-last}}{{/enumVars}}{{/allowableValues}})")
+        {{/isArray}}
+        {{#isMap}}
+        for i in value.values():
+            if i not in set([{{#allowableValues}}{{#enumVars}}{{{value}}}{{^-last}}, {{/-last}}{{/enumVars}}{{/allowableValues}}]):
+                raise ValueError("dict values must be one of enum values ({{#allowableValues}}{{#enumVars}}{{{value}}}{{^-last}}, {{/-last}}{{/enumVars}}{{/allowableValues}})")
+        {{/isMap}}
+        {{/isContainer}}
+        {{^isContainer}}
+        if value not in set([{{#allowableValues}}{{#enumVars}}{{{value}}}{{^-last}}, {{/-last}}{{/enumVars}}{{/allowableValues}}]):
+            raise ValueError("must be one of enum values ({{#allowableValues}}{{#enumVars}}{{{value}}}{{^-last}}, {{/-last}}{{/enumVars}}{{/allowableValues}})")
+        {{/isContainer}}
+        return value
+    {{/vendorExtensions.x-sap-literal-enum}}
+    {{/isEnum}}
+    {{#vendorExtensions.x-python-not-string-enum-values.size}}
+
+    @field_validator('{{{name}}}')
+    def {{{name}}}_validate_not_enum(cls, value):
+        """Validates values excluded by not"""
+        {{^required}}
+        if value is None:
+            return value
+
+        {{/required}}
+        {{#required}}
+        {{#isNullable}}
+        if value is None:
+            return value
+
+        {{/isNullable}}
+        {{/required}}
+        if value in set([{{#vendorExtensions.x-python-not-string-enum-values}}{{#lambda.pythonStringLiteral}}{{{.}}}{{/lambda.pythonStringLiteral}}{{^-last}}, {{/-last}}{{/vendorExtensions.x-python-not-string-enum-values}}]):
+            raise ValueError("must not be one of excluded enum values")
+        return value
+    {{/vendorExtensions.x-python-not-string-enum-values.size}}
+{{/vars}}
+{{#minProperties}}
+
+    @model_validator(mode="after")
+    def _validate_min_properties(self) -> Self:
+        if len(self.model_fields_set) + len(self.model_extra or {}) < {{{.}}}:
+            raise ValueError("at least {{{.}}} property must be set")
+        return self
+{{/minProperties}}
+{{#vendorExtensions.x-py-preprocesses-input-names}}
+
+    @classmethod
+    def __preprocess_input_names(
+        cls,
+        obj: Any,
+        remove_hidden_storage_names: bool = True,
+    ) -> Any:
+        if not isinstance(obj, _Mapping):
+            return obj
+        obj = dict(obj)
+{{#vendorExtensions.x-py-input-name-properties}}
+{{#vendorExtensions.x-py-public-name-differs-from-wire}}
+{{#vendorExtensions.x-py-explicit-public-name}}
+        if (
+            {{{vendorExtensions.x-py-wire-name-literal}}} in obj
+            and {{{vendorExtensions.x-py-public-name-literal}}} in obj
+        ):
+            raise ValueError(
+                "%s received both %r and %r"
+                % (
+                    cls.__name__,
+                    {{{vendorExtensions.x-py-wire-name-literal}}},
+                    {{{vendorExtensions.x-py-public-name-literal}}},
+                )
+            )
+{{/vendorExtensions.x-py-explicit-public-name}}
+        if {{{vendorExtensions.x-py-wire-name-literal}}} not in obj and {{{vendorExtensions.x-py-public-name-literal}}} in obj:
+            obj[{{{vendorExtensions.x-py-wire-name-literal}}}] = obj[{{{vendorExtensions.x-py-public-name-literal}}}]
+        obj.pop({{{vendorExtensions.x-py-public-name-literal}}}, None)
+{{/vendorExtensions.x-py-public-name-differs-from-wire}}
+{{/vendorExtensions.x-py-input-name-properties}}
+{{#vendorExtensions.x-py-hidden-storage-names.size}}
+        if remove_hidden_storage_names:
+{{#vendorExtensions.x-py-hidden-storage-names}}
+            obj.pop({{#lambda.pythonStringLiteral}}{{{.}}}{{/lambda.pythonStringLiteral}}, None)
+{{/vendorExtensions.x-py-hidden-storage-names}}
+{{/vendorExtensions.x-py-hidden-storage-names.size}}
+        return obj
+{{/vendorExtensions.x-py-preprocesses-input-names}}
+{{#vendorExtensions.x-py-validates-input-names}}
+
+    @_model_validator(mode="wrap")
+    @classmethod
+    def __validate_input_names(
+        cls,
+        obj: Any,
+        handler: _ModelWrapValidatorHandler[Self],
+    ) -> Self:
+        if not isinstance(obj, cls):
+            obj = cls.__preprocess_input_names(obj)
+        return handler(obj)
+{{/vendorExtensions.x-py-validates-input-names}}
+
+    model_config = ConfigDict(
+        validate_by_name=True,
+        validate_by_alias=True,
+        validate_assignment=True,
+        extra={{#isAdditionalPropertiesTrue}}"allow"{{/isAdditionalPropertiesTrue}}{{^isAdditionalPropertiesTrue}}"forbid"{{/isAdditionalPropertiesTrue}},
+        protected_namespaces=(),
+    )
+{{#vendorExtensions.x-py-has-public-name-properties}}
+
+    if TYPE_CHECKING:
+{{#vars}}
+    {{#vendorExtensions.x-py-public-name-differs-from-storage}}
+
+        @property{{#vendorExtensions.x-py-public-name-overrides-base-model}}  # type: ignore[override]{{/vendorExtensions.x-py-public-name-overrides-base-model}}
+        def {{{vendorExtensions.x-py-public-name}}}(self) -> _{{classname}}_{{name}}_public_type:
+            return self.{{{name}}}
+
+        @{{{vendorExtensions.x-py-public-name}}}.setter
+        def {{{vendorExtensions.x-py-public-name}}}(self, value: _{{classname}}_{{name}}_public_type) -> None:{{#vendorExtensions.x-py-public-name-overrides-base-model}}  # pyright: ignore[reportIncompatibleMethodOverride]{{/vendorExtensions.x-py-public-name-overrides-base-model}}
+            self.{{{name}}} = value
+    {{/vendorExtensions.x-py-public-name-differs-from-storage}}
+{{/vars}}
+{{/vendorExtensions.x-py-has-public-name-properties}}
+{{#vendorExtensions.x-py-postponed-model-imports.size}}
+
+{{#vendorExtensions.x-py-postponed-model-imports}}
+{{{.}}}
+{{/vendorExtensions.x-py-postponed-model-imports}}
+{{classname}}.model_rebuild(raise_errors=False)
+{{/vendorExtensions.x-py-postponed-model-imports.size}}
+{{#vendorExtensions.x-py-has-public-name-properties}}
+
+if TYPE_CHECKING:
+{{#vars}}
+{{#vendorExtensions.x-py-public-name-differs-from-storage}}
+    _{{classname}}_{{name}}_public_type = {{{vendorExtensions.x-py-public-name-typing}}}
+{{/vendorExtensions.x-py-public-name-differs-from-storage}}
+{{/vars}}
+
+{{#vars}}
+{{#vendorExtensions.x-py-public-name-differs-from-storage}}
+setattr(
+    {{classname}},
+    {{{vendorExtensions.x-py-public-name-literal}}},
+    property(
+        lambda self: self.{{{name}}},
+        lambda self, value: setattr(
+            self,
+            {{#lambda.pythonStringLiteral}}{{{name}}}{{/lambda.pythonStringLiteral}},
+            value,
+        ),
+    ),
+)
+{{/vendorExtensions.x-py-public-name-differs-from-storage}}
+{{/vars}}
+{{/vendorExtensions.x-py-has-public-name-properties}}

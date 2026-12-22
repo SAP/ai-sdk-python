@@ -26,12 +26,42 @@ jobs:
 
       - name: Run pylint
         run: |
-          uv run pylint ai_api_client_sdk ai_core_sdk gen_ai_hub \
+          uv run pylint ai_api_client_sdk ai_core_sdk gen_ai_hub sap_ai_sdk_context_registry \
+            --ignore=_generated \
             --errors-only \
             --output-format=json \
 
       - name: Check dependency licenses
         run: uv run pip-licenses
+
+  codegen:
+    name: 'codegen (build generator, check generated clients are up to date)'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: codegen/**/pom.xml
+
+      - name: Build generator and regenerate clients
+        working-directory: codegen
+        run: ./mvnw -B -ntp package
+
+      - name: Check generated clients are up to date
+        run: |
+          git add --intent-to-add packages
+          if ! git diff --exit-code --stat -- 'packages/*/*/_generated'; then
+            echo "::error::Generated clients are out of date. Run 'make generate' and commit the result."
+            exit 1
+          fi
 
   unit-tests:
     name: 'unit tests (${{ matrix.package.name }}, ${{ matrix.python-version }})'
@@ -50,6 +80,9 @@ jobs:
           - name: gen
             path: packages/gen/tests
             source: packages/gen/gen_ai_hub
+          - name: context-registry
+            path: packages/context-registry/tests
+            source: packages/context-registry/sap_ai_sdk_context_registry
     steps:
       - uses: SAP/ai-sdk-python/.github/actions/setup@main
         with:

@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.sap.ai.sdk.python.codegen</groupId>
+        <artifactId>codegen-parent</artifactId>
+        <version>0.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>clients</artifactId>
+    <packaging>pom</packaging>
+
+    <name>SAP Python OpenAPI Clients</name>
+    <description>Generates the Python clients into packages/*.</description>
+
+    <!--
+      Adding a service requires one execution in each of the three plugins below:
+        1. openapi-generator-maven-plugin: generate into target/generated/SERVICE
+        2. maven-clean-plugin: delete the committed _generated/ directory (removes stale files)
+        3. maven-resources-plugin: copy the generated Python package (plus py.typed) into packages/*
+    -->
+
+    <properties>
+        <generated.dir>${project.build.directory}/generated</generated.dir>
+        <packages.dir>${repo.root}/packages</packages.dir>
+
+        <!-- context-registry -->
+        <context-registry.package>sap_ai_sdk_context_registry</context-registry.package>
+        <context-registry.dir>${packages.dir}/context-registry</context-registry.dir>
+        <context-registry.target>${context-registry.dir}/${context-registry.package}/_generated</context-registry.target>
+    </properties>
+
+    <build>
+        <plugins>
+            <!-- 1. Generate -->
+            <plugin>
+                <groupId>org.openapitools</groupId>
+                <artifactId>openapi-generator-maven-plugin</artifactId>
+                <dependencies>
+                    <dependency>
+                        <groupId>com.sap.ai.sdk.python.codegen</groupId>
+                        <artifactId>generator</artifactId>
+                        <version>${project.version}</version>
+                    </dependency>
+                </dependencies>
+                <!-- Shared configuration for all services. -->
+                <configuration>
+                    <generatorName>sap-python</generatorName>
+                    <library>httpx</library>
+                    <cleanupOutput>true</cleanupOutput>
+                    <skipValidateSpec>false</skipValidateSpec>
+                    <generateApiTests>false</generateApiTests>
+                    <generateModelTests>false</generateModelTests>
+                    <generateApiDocumentation>false</generateApiDocumentation>
+                    <generateModelDocumentation>false</generateModelDocumentation>
+                    <openapiNormalizer>
+                        <openapiNormalizer>KEEP_ONLY_FIRST_TAG_IN_OPERATION=true</openapiNormalizer>
+                    </openapiNormalizer>
+                    <configOptions>
+                        <!-- Only emit Python sources; the SDK package owns pyproject.toml. -->
+                        <generateSourceCodeOnly>true</generateSourceCodeOnly>
+                        <!-- No timestamps, so regeneration yields clean diffs. -->
+                        <hideGenerationTimestamp>true</hideGenerationTimestamp>
+                        <!-- Emit sync variants next to the async methods (httpx only). -->
+                        <supportHttpxSync>true</supportHttpxSync>
+                        <disallowAdditionalPropertiesIfNotPresent>false</disallowAdditionalPropertiesIfNotPresent>
+                        <useOneOfDiscriminatorLookup>true</useOneOfDiscriminatorLookup>
+                    </configOptions>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>generate-context-registry</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <inputSpec>${context-registry.dir}/spec/context-registry.yaml</inputSpec>
+                            <output>${generated.dir}/context-registry</output>
+                            <packageName>${context-registry.package}._generated</packageName>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- 2. Remove the previously committed code (declared before 3., same phase). -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-clean-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>clean-generated-clients</id>
+                        <phase>process-sources</phase>
+                        <goals>
+                            <goal>clean</goal>
+                        </goals>
+                        <configuration>
+                            <excludeDefaultDirectories>true</excludeDefaultDirectories>
+                            <filesets>
+                                <fileset>
+                                    <directory>${context-registry.target}</directory>
+                                </fileset>
+                            </filesets>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- 3. Copy the generated package into the SDK package. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-context-registry</id>
+                        <phase>process-sources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${context-registry.target}</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${generated.dir}/context-registry/${context-registry.package}/_generated</directory>
+                                </resource>
+                                <resource>
+                                    <directory>${project.basedir}/src/static</directory>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
