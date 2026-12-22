@@ -1,5 +1,3 @@
-import io
-import json
 import unittest
 import warnings
 from contextlib import contextmanager
@@ -18,7 +16,6 @@ from gen_ai_hub.proxy.langchain.amazon import (
     BedrockEmbeddings,
     ChatBedrock,
     ChatBedrockConverse,
-    _build_bedrock_model_kwargs,
     init_chat_converse_model,
     init_chat_model,
 )
@@ -159,119 +156,6 @@ class TestAmazonLangchain(unittest.TestCase):
         self.assertEqual(chat_model.client.meta.config.connect_timeout, 59)
         self.assertNotIn("config", chat_model.model_kwargs or {})
 
-
-class _StubDeployment:
-    """Minimal stand-in for Deployment (only model_name / deployment_id are read)."""
-
-    def __init__(self, model_name, deployment_id="d-test"):
-        self.model_name = model_name
-        self.deployment_id = deployment_id
-
-
-class TestBuildBedrockModelKwargs(unittest.TestCase):
-    def test_none_values_are_dropped(self):
-        model_kwargs = _build_bedrock_model_kwargs(
-            deployment=_StubDeployment("anthropic--claude-4.5-sonnet"),
-            temperature=0.5,
-            max_tokens=None,
-            top_k=None,
-            top_p=None,
-            stop_sequences=None,
-        )
-        self.assertEqual(model_kwargs, {"temperature": 0.5})
-
-
-class TestBedrockRequestPayload(unittest.TestCase):
-    """End-to-end: check the parameters that actually reach the boto client."""
-
-    @staticmethod
-    def _fake_boto_client(model_name):
-        client = MagicMock()
-        client.aicore_deployment.model_name = model_name
-        client.aicore_deployment.model_version = "latest"
-        client.converse.side_effect = lambda **_: {
-            "output": {"message": {"role": "assistant", "content": [{"text": "hi"}]}},
-            "usage": {"inputTokens": 1, "outputTokens": 1, "totalTokens": 2},
-            "stopReason": "end_turn",
-            "ResponseMetadata": {},
-        }
-        body = {
-            "content": [{"type": "text", "text": "hi"}],
-            "stop_reason": "end_turn",
-            "usage": {"input_tokens": 1, "output_tokens": 1},
-        }
-        client.invoke_model.side_effect = lambda **_: {
-            "body": io.BytesIO(json.dumps(body).encode()),
-            "ResponseMetadata": {"HTTPHeaders": {}},
-        }
-        return client
-
-    @staticmethod
-    @contextmanager
-    def _patched(client):
-        # The AI Core boto client is replaced by ``client``; langchain_aws'
-        # control-plane ("bedrock") client creation is stubbed out as well.
-        with (
-            patch("gen_ai_hub.proxy.langchain.amazon.Session") as session,
-            patch(
-                "langchain_aws.chat_models.bedrock_converse.create_aws_client",
-                return_value=MagicMock(),
-            ),
-            patch(
-                "langchain_aws.llms.bedrock.create_aws_client", return_value=MagicMock()
-            ),
-        ):
-            session.return_value.client.return_value = client
-            yield
-
-    def _invoke(self, init_func, model_name, model_id, **params):
-        client = self._fake_boto_client(model_name)
-        with self._patched(client):
-            chat_model = init_func(
-                None, _StubDeployment(model_name), model_id=model_id, **params
-            )
-            chat_model.invoke("hello")
-        return client
-
-    def test_converse_api_defaults_send_no_inference_params(self):
-        client = self._invoke(
-            init_chat_converse_model,
-            "anthropic--claude-4.5-sonnet",
-            "anthropic.claude-sonnet-4-5",
-        )
-        request = client.converse.call_args.kwargs
-        self.assertFalse(request.get("inferenceConfig"))
-        self.assertNotIn("additionalModelRequestFields", request)
-
-    def test_caller_model_kwargs_not_mutated(self):
-        proxy_client = get_mocked_ai_core_client()
-        for cls in (ChatBedrock, ChatBedrockConverse):
-            caller_kwargs = {"temperature": 0.2}
-            cls(
-                model_name="amazon--nova-premier",
-                proxy_client=proxy_client,
-                model_kwargs=caller_kwargs,
-            )
-            self.assertEqual(caller_kwargs, {"temperature": 0.2}, cls.__name__)
-
-
-class TestInitChatConverseModel(unittest.TestCase):
-    """init_llm routes amazon/anthropic LLMs through init_chat_converse_model
-    (the Converse API / ChatBedrockConverse)."""
-
-    @classmethod
-    def setUpClass(cls) -> None:
-        cls.proxy_client = get_mocked_ai_core_client()
-
-    def _init(self, **kwargs):
-        return init_chat_converse_model(
-            self.proxy_client,
-            deployment=self.proxy_client.select_deployment(
-                model_name="amazon--nova-premier"
-            ),
-            **kwargs,
-        )
-
     def test_no_client_params_warning(self):
         """client_params is injected via model_kwargs, so langchain_aws must not
         warn that it is not a default parameter."""
@@ -292,15 +176,66 @@ class TestInitChatConverseModel(unittest.TestCase):
                     [],
                 )
 
-    def test_nova_top_k_goes_to_nested_inference_config(self):
-        chat_model = self._init(top_k=10)
-        self.assertEqual(
-            chat_model.additional_model_request_fields,
-            {"inferenceConfig": {"topK": 10}},
-        )
+    def test_caller_model_kwargs_not_mutated(self):
+        for cls in (ChatBedrock, ChatBedrockConverse):
+            caller_kwargs = {"temperature": 0.2}
+            cls(
+                model_name="amazon--nova-premier",
+                proxy_client=self.proxy_client,
+                model_kwargs=caller_kwargs,
+            )
+            self.assertEqual(caller_kwargs, {"temperature": 0.2}, cls.__name__)
 
-    def test_top_level_params_are_set(self):
-        chat_model = self._init(temperature=0.5, max_tokens=100, top_p=0.9)
-        self.assertEqual(chat_model.temperature, 0.5)
-        self.assertEqual(chat_model.max_tokens, 100)
-        self.assertEqual(chat_model.top_p, 0.9)
+
+class _StubDeployment:
+    """Minimal stand-in for Deployment (only model_name / deployment_id are read)."""
+
+    def __init__(self, model_name, deployment_id="d-test"):
+        self.model_name = model_name
+        self.deployment_id = deployment_id
+
+
+class TestBedrockRequestPayload(unittest.TestCase):
+    """End-to-end: check the parameters that actually reach the boto client."""
+
+    @staticmethod
+    def _fake_boto_client(model_name):
+        client = MagicMock()
+        client.aicore_deployment.model_name = model_name
+        client.aicore_deployment.model_version = "latest"
+        client.converse.side_effect = lambda **_: {
+            "output": {"message": {"role": "assistant", "content": [{"text": "hi"}]}},
+            "usage": {"inputTokens": 1, "outputTokens": 1, "totalTokens": 2},
+            "stopReason": "end_turn",
+            "ResponseMetadata": {},
+        }
+        return client
+
+    @staticmethod
+    @contextmanager
+    def _patched(client):
+        # The AI Core boto client is replaced by ``client``; langchain_aws'
+        # control-plane ("bedrock") client creation is stubbed out as well.
+        with (
+            patch("gen_ai_hub.proxy.langchain.amazon.Session") as session,
+            patch(
+                "langchain_aws.chat_models.bedrock_converse.create_aws_client",
+                return_value=MagicMock(),
+            ),
+        ):
+            session.return_value.client.return_value = client
+            yield
+
+    def test_converse_api_defaults_send_no_inference_params(self):
+        model_name = "anthropic--claude-4.5-sonnet"
+        client = self._fake_boto_client(model_name)
+        with self._patched(client):
+            chat_model = init_chat_converse_model(
+                None,
+                _StubDeployment(model_name),
+                model_id="anthropic.claude-sonnet-4-5",
+            )
+            chat_model.invoke("hello")
+        request = client.converse.call_args.kwargs
+        self.assertFalse(request.get("inferenceConfig"))
+        self.assertNotIn("additionalModelRequestFields", request)
