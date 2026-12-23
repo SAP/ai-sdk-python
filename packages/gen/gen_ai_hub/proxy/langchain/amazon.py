@@ -99,7 +99,7 @@ class AICoreBedrockBaseModel(BaseModel):
     # pylint: disable=no-self-argument
 
     @model_validator(mode="before")
-    def _validate_aicore_environment(cls, values: Dict) -> Dict:
+    def validate_environment(cls, values: Dict) -> Dict:
         """Validates and sets up the environment for the model.
 
         :param values: the input values
