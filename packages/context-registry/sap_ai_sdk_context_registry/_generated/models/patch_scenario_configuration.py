@@ -14,13 +14,17 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict, Field
-from typing import Annotated, Any, ClassVar, Dict, List, Optional
-from sap_ai_sdk_context_registry._generated.models.context_selection_strategy import ContextSelectionStrategy
+from typing import Annotated, Optional, Self
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from sap_ai_sdk_context_registry._generated.models.context_selection_strategy import (
+    ContextSelectionStrategy,
+)
 from sap_ai_sdk_context_registry._generated.models.label import Label
-from sap_ai_sdk_context_registry._generated.models.tabular_artifact_config import TabularArtifactConfig
-from pydantic import model_validator
-from typing import Self
+from sap_ai_sdk_context_registry._generated.models.tabular_artifact_config import (
+    TabularArtifactConfig,
+)
 
 
 class PatchScenarioConfiguration(BaseModel):
@@ -28,8 +32,8 @@ class PatchScenarioConfiguration(BaseModel):
     PatchScenarioConfiguration
     """
     context_selection_strategy: Optional[ContextSelectionStrategy] = Field(default=None, alias="contextSelectionStrategy")
-    tabular_artifacts: Optional[Annotated[List[TabularArtifactConfig], Field(min_length=1)]] = Field(default=None, description="Updated list of tabular artifacts", alias="tabularArtifacts")
-    labels: Optional[List[Label]] = Field(default=None, description="Updated labels (replaces all existing labels when provided)")
+    tabular_artifacts: Optional[Annotated[list[TabularArtifactConfig], Field(min_length=1)]] = Field(default=None, description="Updated list of tabular artifacts", alias="tabularArtifacts")
+    labels: Optional[list[Label]] = Field(default=None, description="Updated labels (replaces all existing labels when provided)")
     description: Optional[Annotated[str, Field(strict=True, max_length=253)]] = Field(default=None, description="Optional description for the scenario configuration")
 
     @model_validator(mode="after")

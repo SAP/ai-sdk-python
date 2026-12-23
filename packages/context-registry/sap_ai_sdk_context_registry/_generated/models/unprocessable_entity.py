@@ -14,14 +14,16 @@
 
 from __future__ import annotations
 
+from typing import Optional
+
 from pydantic import BaseModel, ConfigDict
-from typing import Any, ClassVar, Dict, List, Optional
+
 from sap_ai_sdk_context_registry._generated.models.api_error import ApiError
 
 
-class ErrorResponse(BaseModel):
+class UnprocessableEntity(BaseModel):
     """
-    ErrorResponse
+    UnprocessableEntity
     """
     error: Optional[ApiError] = None
 

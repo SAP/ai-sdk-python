@@ -109,10 +109,10 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '202': "AsyncCreateDataDestinationResponse",
-            '400': "ErrorResponse",
-            '409': "ErrorResponse",
-            '422': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '409': "Conflict",
+            '422': "UnprocessableEntity",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -188,10 +188,10 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '202': "AsyncCreateDataDestinationResponse",
-            '400': "ErrorResponse",
-            '409': "ErrorResponse",
-            '422': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '409': "Conflict",
+            '422': "UnprocessableEntity",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -267,10 +267,10 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '202': "AsyncCreateDataDestinationResponse",
-            '400': "ErrorResponse",
-            '409': "ErrorResponse",
-            '422': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '409': "Conflict",
+            '422': "UnprocessableEntity",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -535,10 +535,10 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '202': None,
-            '400': "ErrorResponse",
-            '404': "ErrorResponse",
-            '409': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '404': "NotFound",
+            '409': "Conflict",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -610,10 +610,10 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '202': None,
-            '400': "ErrorResponse",
-            '404': "ErrorResponse",
-            '409': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '404': "NotFound",
+            '409': "Conflict",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -685,10 +685,10 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '202': None,
-            '400': "ErrorResponse",
-            '404': "ErrorResponse",
-            '409': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '404': "NotFound",
+            '409': "Conflict",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -939,8 +939,8 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "GetDataDestinations",
-            '400': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -1020,8 +1020,8 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "GetDataDestinations",
-            '400': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -1101,8 +1101,8 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "GetDataDestinations",
-            '400': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -1369,9 +1369,9 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "GetDataDestination",
-            '400': "ErrorResponse",
-            '404': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '404': "NotFound",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -1443,9 +1443,9 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "GetDataDestination",
-            '400': "ErrorResponse",
-            '404': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '404': "NotFound",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -1517,9 +1517,9 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "GetDataDestination",
-            '400': "ErrorResponse",
-            '404': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '404': "NotFound",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -1766,10 +1766,10 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '204': None,
-            '400': "ErrorResponse",
-            '404': "ErrorResponse",
-            '409': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '404': "NotFound",
+            '409': "Conflict",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -1845,10 +1845,10 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '204': None,
-            '400': "ErrorResponse",
-            '404': "ErrorResponse",
-            '409': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '404': "NotFound",
+            '409': "Conflict",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -1924,10 +1924,10 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '204': None,
-            '400': "ErrorResponse",
-            '404': "ErrorResponse",
-            '409': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '404': "NotFound",
+            '409': "Conflict",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -2204,8 +2204,8 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "GetDataDestinations",
-            '400': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -2289,8 +2289,8 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "GetDataDestinations",
-            '400': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -2374,8 +2374,8 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "GetDataDestinations",
-            '400': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -2664,8 +2664,8 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "ValidateDataDestinationResponse",
-            '400': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -2737,8 +2737,8 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "ValidateDataDestinationResponse",
-            '400': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -2810,8 +2810,8 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "ValidateDataDestinationResponse",
-            '400': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -3067,9 +3067,9 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "ValidateDataDestinationResponse",
-            '400': "ErrorResponse",
-            '404': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '404': "NotFound",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -3141,9 +3141,9 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "ValidateDataDestinationResponse",
-            '400': "ErrorResponse",
-            '404': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '404': "NotFound",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,
@@ -3215,9 +3215,9 @@ class DataDestinationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "ValidateDataDestinationResponse",
-            '400': "ErrorResponse",
-            '404': "ErrorResponse",
-            '500': "ErrorResponse",
+            '400': "BadRequest",
+            '404': "NotFound",
+            '500': "ServerError",
         }
         response_data = await self.api_client.call_api(
             *_param,

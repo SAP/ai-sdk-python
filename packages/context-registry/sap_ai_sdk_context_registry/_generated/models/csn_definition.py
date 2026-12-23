@@ -13,11 +13,18 @@
 
 
 from __future__ import annotations
+
+from typing import Annotated, Union
+
 from pydantic import Field
-from typing import Annotated, Optional, Union
+
 from sap_ai_sdk_context_registry._generated.models.auto_definition import AutoDefinition
-from sap_ai_sdk_context_registry._generated.models.document_definition import DocumentDefinition
-from sap_ai_sdk_context_registry._generated.models.reference_definition import ReferenceDefinition
+from sap_ai_sdk_context_registry._generated.models.document_definition import (
+    DocumentDefinition,
+)
+from sap_ai_sdk_context_registry._generated.models.reference_definition import (
+    ReferenceDefinition,
+)
 
 type CSNDefinition = Annotated[
     Union[

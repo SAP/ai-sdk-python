@@ -14,8 +14,9 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
-from typing import Any, ClassVar, Dict, List
 
 
 class TabularArtifactDataPreview(BaseModel):
@@ -23,8 +24,8 @@ class TabularArtifactDataPreview(BaseModel):
     TabularArtifactDataPreview
     """
     name: StrictStr = Field(description="Name of the Tabular Artifact")
-    columns: List[StrictStr] = Field(description="Array of column names in the result set")
-    data: List[Dict[str, Any]] = Field(description="Array of row objects (up to 10 rows)")
+    columns: list[StrictStr] = Field(description="Array of column names in the result set")
+    data: list[dict[str, Any]] = Field(description="Array of row objects (up to 10 rows)")
 
     model_config = ConfigDict(
         validate_by_name=True,

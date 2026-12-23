@@ -14,8 +14,9 @@
 
 from __future__ import annotations
 
+from typing import Optional
+
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
-from typing import Any, ClassVar, Dict, Optional
 
 
 class AutoDefinitionAutoConfigCsvOptions(BaseModel):

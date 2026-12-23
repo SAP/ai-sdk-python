@@ -14,9 +14,13 @@
 
 from __future__ import annotations
 
+from typing import Optional
+
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
-from sap_ai_sdk_context_registry._generated.models.details_error_response import DetailsErrorResponse
+
+from sap_ai_sdk_context_registry._generated.models.details_error_response import (
+    DetailsErrorResponse,
+)
 
 
 class ApiError(BaseModel):
@@ -27,7 +31,7 @@ class ApiError(BaseModel):
     message: StrictStr = Field(description="plaintext error description")
     request_id: Optional[StrictStr] = Field(default=None, description="id of individual request", alias="requestId")
     target: Optional[StrictStr] = Field(default=None, description="url that has been called")
-    details: Optional[List[DetailsErrorResponse]] = None
+    details: Optional[list[DetailsErrorResponse]] = None
 
     model_config = ConfigDict(
         validate_by_name=True,

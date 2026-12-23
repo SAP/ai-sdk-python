@@ -14,8 +14,10 @@
 
 from __future__ import annotations
 
+from typing import Optional
+
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
+
 from sap_ai_sdk_context_registry._generated.models.csn_definition import CSNDefinition
 
 
@@ -24,7 +26,7 @@ class TabularArtifactDetailsCsnMetadata(BaseModel):
     TabularArtifactDetailsCsnMetadata
     """
     entity_name: Optional[StrictStr] = Field(default=None, description="Name of the entity in CSN model", alias="entityName")
-    selected_columns: Optional[List[StrictStr]] = Field(default=None, description="List of selected columns from the source file", alias="selectedColumns")
+    selected_columns: Optional[list[StrictStr]] = Field(default=None, description="List of selected columns from the source file", alias="selectedColumns")
     definition: Optional[CSNDefinition] = None
 
     model_config = ConfigDict(

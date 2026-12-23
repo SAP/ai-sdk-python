@@ -14,9 +14,13 @@
 
 from __future__ import annotations
 
+from typing import Literal, Optional
+
 from pydantic import BaseModel, ConfigDict, Field
-from typing import Any, ClassVar, Dict, List, Literal, Optional
-from sap_ai_sdk_context_registry._generated.models.gcs_connection_config import GCSConnectionConfig
+
+from sap_ai_sdk_context_registry._generated.models.gcs_connection_config import (
+    GCSConnectionConfig,
+)
 
 
 class ValidateGCSRequest(BaseModel):

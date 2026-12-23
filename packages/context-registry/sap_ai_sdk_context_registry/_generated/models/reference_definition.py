@@ -14,10 +14,14 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field
-from typing import Any, ClassVar, Dict, Literal
+
 from sap_ai_sdk_context_registry._generated.models.definition_type import DefinitionType
-from sap_ai_sdk_context_registry._generated.models.reference_definition_document_reference import ReferenceDefinitionDocumentReference
+from sap_ai_sdk_context_registry._generated.models.reference_definition_document_reference import (
+    ReferenceDefinitionDocumentReference,
+)
 
 
 class ReferenceDefinition(BaseModel):

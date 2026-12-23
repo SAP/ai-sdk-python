@@ -13,11 +13,20 @@
 
 
 from __future__ import annotations
+
+from typing import Annotated, Union
+
 from pydantic import Field
-from typing import Annotated, Optional, Union
-from sap_ai_sdk_context_registry._generated.models.validate_azure_request import ValidateAzureRequest
-from sap_ai_sdk_context_registry._generated.models.validate_gcs_request import ValidateGCSRequest
-from sap_ai_sdk_context_registry._generated.models.validate_s3_request import ValidateS3Request
+
+from sap_ai_sdk_context_registry._generated.models.validate_azure_request import (
+    ValidateAzureRequest,
+)
+from sap_ai_sdk_context_registry._generated.models.validate_gcs_request import (
+    ValidateGCSRequest,
+)
+from sap_ai_sdk_context_registry._generated.models.validate_s3_request import (
+    ValidateS3Request,
+)
 
 type ValidateDataDestinationRequest = Annotated[
     Union[

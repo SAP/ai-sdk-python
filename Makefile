@@ -3,9 +3,10 @@
 install:
 	uv sync --all-packages --all-extras
 
-# Build the custom OpenAPI generator and regenerate all clients (requires JDK 17+), see codegen/README.md
+# Build the custom OpenAPI generator and regenerate all clients (requires JDK 17+ and uv), see codegen/README.md
 generate:
 	cd codegen && ./mvnw -B -q -ntp package
+	uv run ruff check --isolated --target-version py312 --config 'lint.isort.split-on-trailing-comma=false' --select F401,I,UP006,UP035 --per-file-ignores '**/__init__.py:F401' --fix packages/*/*/_generated/models
 
 docs:
 	uv run sphinx-apidoc -e -M -f -T \

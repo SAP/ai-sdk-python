@@ -1,11 +1,6 @@
 from __future__ import annotations
-{{#vendorExtensions.x-sap-has-field-discriminator}}
 from pydantic import Field
 from typing import Annotated, Optional, Union
-{{/vendorExtensions.x-sap-has-field-discriminator}}
-{{^vendorExtensions.x-sap-has-field-discriminator}}
-from typing import Optional, Union
-{{/vendorExtensions.x-sap-has-field-discriminator}}
 {{#vendorExtensions.x-py-other-imports}}
 {{{.}}}
 {{/vendorExtensions.x-py-other-imports}}

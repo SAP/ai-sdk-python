@@ -13,13 +13,26 @@
 
 
 from __future__ import annotations
+
+from typing import Annotated, Union
+
 from pydantic import Field
-from typing import Annotated, Optional, Union
-from sap_ai_sdk_context_registry._generated.models.azure_data_destination_create_request import AzureDataDestinationCreateRequest
-from sap_ai_sdk_context_registry._generated.models.delta_sharing_data_destination_create_request import DeltaSharingDataDestinationCreateRequest
-from sap_ai_sdk_context_registry._generated.models.gcs_data_destination_create_request import GCSDataDestinationCreateRequest
-from sap_ai_sdk_context_registry._generated.models.hdl_data_destination_create_request import HDLDataDestinationCreateRequest
-from sap_ai_sdk_context_registry._generated.models.s3_data_destination_create_request import S3DataDestinationCreateRequest
+
+from sap_ai_sdk_context_registry._generated.models.azure_data_destination_create_request import (
+    AzureDataDestinationCreateRequest,
+)
+from sap_ai_sdk_context_registry._generated.models.delta_sharing_data_destination_create_request import (
+    DeltaSharingDataDestinationCreateRequest,
+)
+from sap_ai_sdk_context_registry._generated.models.gcs_data_destination_create_request import (
+    GCSDataDestinationCreateRequest,
+)
+from sap_ai_sdk_context_registry._generated.models.hdl_data_destination_create_request import (
+    HDLDataDestinationCreateRequest,
+)
+from sap_ai_sdk_context_registry._generated.models.s3_data_destination_create_request import (
+    S3DataDestinationCreateRequest,
+)
 
 type CreateDataDestination = Annotated[
     Union[

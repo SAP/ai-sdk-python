@@ -51,9 +51,14 @@ jobs:
           cache: maven
           cache-dependency-path: codegen/**/pom.xml
 
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install dev tools
+        run: uv sync --only-dev --locked
+
       - name: Build generator and regenerate clients
-        working-directory: codegen
-        run: ./mvnw -B -ntp package
+        run: make generate
 
       - name: Check generated clients are up to date
         run: |

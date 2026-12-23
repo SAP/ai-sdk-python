@@ -14,9 +14,13 @@
 
 from __future__ import annotations
 
+from typing import Optional
+
 from pydantic import BaseModel, ConfigDict, StrictInt
-from typing import Any, ClassVar, Dict, List, Optional
-from sap_ai_sdk_context_registry._generated.models.scenario_configuration_object import ScenarioConfigurationObject
+
+from sap_ai_sdk_context_registry._generated.models.scenario_configuration_object import (
+    ScenarioConfigurationObject,
+)
 
 
 class GetScenarioConfigurations(BaseModel):
@@ -24,7 +28,7 @@ class GetScenarioConfigurations(BaseModel):
     GetScenarioConfigurations
     """
     count: Optional[StrictInt] = None
-    resources: List[ScenarioConfigurationObject]
+    resources: list[ScenarioConfigurationObject]
 
     model_config = ConfigDict(
         validate_by_name=True,

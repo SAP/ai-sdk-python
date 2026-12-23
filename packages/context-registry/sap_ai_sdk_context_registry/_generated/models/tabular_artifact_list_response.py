@@ -14,9 +14,13 @@
 
 from __future__ import annotations
 
+from typing import Optional
+
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
-from typing import Any, ClassVar, Dict, List, Optional
-from sap_ai_sdk_context_registry._generated.models.tabular_artifact_details import TabularArtifactDetails
+
+from sap_ai_sdk_context_registry._generated.models.tabular_artifact_details import (
+    TabularArtifactDetails,
+)
 
 
 class TabularArtifactListResponse(BaseModel):
@@ -24,7 +28,7 @@ class TabularArtifactListResponse(BaseModel):
     TabularArtifactListResponse
     """
     count: Optional[StrictInt] = Field(default=None, description="Total number of records")
-    resources: List[TabularArtifactDetails]
+    resources: list[TabularArtifactDetails]
 
     model_config = ConfigDict(
         validate_by_name=True,

@@ -331,7 +331,7 @@ def test_error_responses_deserialize_as_error_response():
             ai_resource_group=RESOURCE_GROUP, tabular_artifact_name="missing"
         )
 
-    assert isinstance(exc_info.value.data, models.ErrorResponse)
+    assert isinstance(exc_info.value.data, models.NotFound)
     assert exc_info.value.data.error is not None
     assert exc_info.value.data.error.code == "NOT_FOUND"
     assert exc_info.value.data.error.request_id == "req-1"

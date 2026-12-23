@@ -14,8 +14,9 @@
 
 from __future__ import annotations
 
+from typing import Annotated, Optional
+
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
-from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
 
 class TabularArtifactDetailsMetadataInnerColumnsInner(BaseModel):

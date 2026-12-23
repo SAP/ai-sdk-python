@@ -13,10 +13,11 @@
 
 
 from __future__ import annotations
+
 import re
+from typing import Annotated, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from typing import Annotated, Any, ClassVar, Dict, Literal, Optional
 
 
 class DeltaSharingConnectionConfig(BaseModel):

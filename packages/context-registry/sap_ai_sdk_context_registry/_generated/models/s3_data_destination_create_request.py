@@ -14,10 +14,16 @@
 
 from __future__ import annotations
 
+from typing import Annotated, Literal, Optional
+
 from pydantic import BaseModel, ConfigDict, Field
-from typing import Annotated, Any, ClassVar, Dict, List, Literal, Optional
-from sap_ai_sdk_context_registry._generated.models.label_key_value_pair import LabelKeyValuePair
-from sap_ai_sdk_context_registry._generated.models.s3_connection_config import S3ConnectionConfig
+
+from sap_ai_sdk_context_registry._generated.models.label_key_value_pair import (
+    LabelKeyValuePair,
+)
+from sap_ai_sdk_context_registry._generated.models.s3_connection_config import (
+    S3ConnectionConfig,
+)
 
 
 class S3DataDestinationCreateRequest(BaseModel):
@@ -26,7 +32,7 @@ class S3DataDestinationCreateRequest(BaseModel):
     """
     description: Optional[Annotated[str, Field(strict=True, max_length=1000)]] = Field(default=None, description="Optional description of the data destination")
     adapter_type: Optional[Literal['File', 'DeltaShare']] = Field(default='File', description="Adapter type for data access.", alias="adapterType")
-    labels: Optional[List[LabelKeyValuePair]] = Field(default=None, json_schema_extra={"examples": [[{"key": "ext.ai.sap.com/environment", "value": "prod"}]]})
+    labels: Optional[list[LabelKeyValuePair]] = Field(default=None, json_schema_extra={"examples": [[{"key": "ext.ai.sap.com/environment", "value": "prod"}]]})
     type: Literal['S3'] = 'S3'
     config: S3ConnectionConfig
 

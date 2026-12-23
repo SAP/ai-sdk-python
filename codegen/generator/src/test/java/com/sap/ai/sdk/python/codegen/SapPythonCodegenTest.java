@@ -106,14 +106,16 @@ class SapPythonCodegenTest {
   }
 
   @Test
-  void componentResponseErrorSchemasAreLiftedToErrorResponse() throws IOException {
+  void componentResponseErrorSchemasUseResponseKeyTitles() throws IOException {
     generate(MODELS_SPEC, Map.of("disallowAdditionalPropertiesIfNotPresent", false));
 
-    assertTrue(Files.exists(output.resolve("test_pkg/models/error_response.py")));
+    assertTrue(Files.exists(output.resolve("test_pkg/models/bad_request.py")));
+    assertTrue(Files.exists(output.resolve("test_pkg/models/not_found.py")));
+    assertTrue(Files.exists(output.resolve("test_pkg/models/server_error.py")));
     String api = read("test_pkg/api/nodes_api.py");
-    assertTrue(api.contains("'400': \"ErrorResponse\""), api);
-    assertTrue(api.contains("'404': \"ErrorResponse\""), api);
-    assertTrue(api.contains("'500': \"ErrorResponse\""), api);
+    assertTrue(api.contains("'400': \"BadRequest\""), api);
+    assertTrue(api.contains("'404': \"NotFound\""), api);
+    assertTrue(api.contains("'500': \"ServerError\""), api);
     assertFalse(api.contains("PutNode400Response"), api);
   }
 
@@ -122,14 +124,13 @@ class SapPythonCodegenTest {
       throws IOException {
     generate(MODELS_SPEC, Map.of("disallowAdditionalPropertiesIfNotPresent", false));
 
-    // Inline single-value enum gets Literal + default, dropping @field_validator and import re.
+    // Inline single-value enum gets Literal + default, dropping @field_validator.
     String branch = read("test_pkg/models/branch_node.py");
     assertTrue(
         branch.contains(
             "node_type: Literal['BRANCH'] = Field(default='BRANCH', alias=\"nodeType\")"),
         branch);
-    assertFalse(branch.contains("field_validator"), branch);
-    assertFalse(branch.contains("import re"), branch);
+    assertFalse(branch.contains("@field_validator"), branch);
 
     // Discriminator-mapped $ref enum narrows to Literal[Enum.MEMBER] with default.
     String first = read("test_pkg/models/first_variant.py");

@@ -15,15 +15,17 @@
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field
-from typing import Any, ClassVar, Dict, List
-from sap_ai_sdk_context_registry._generated.models.label_key_value_pair import LabelKeyValuePair
+
+from sap_ai_sdk_context_registry._generated.models.label_key_value_pair import (
+    LabelKeyValuePair,
+)
 
 
 class SearchDestinationsRequest(BaseModel):
     """
     SearchDestinationsRequest
     """
-    labels: List[LabelKeyValuePair] = Field(json_schema_extra={"examples": [[{"key": "ext.ai.sap.com/environment", "value": "prod"}]]})
+    labels: list[LabelKeyValuePair] = Field(json_schema_extra={"examples": [[{"key": "ext.ai.sap.com/environment", "value": "prod"}]]})
 
     model_config = ConfigDict(
         validate_by_name=True,

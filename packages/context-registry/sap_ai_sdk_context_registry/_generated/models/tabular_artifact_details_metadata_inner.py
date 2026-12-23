@@ -15,8 +15,10 @@
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
-from typing import Any, ClassVar, Dict, List
-from sap_ai_sdk_context_registry._generated.models.tabular_artifact_details_metadata_inner_columns_inner import TabularArtifactDetailsMetadataInnerColumnsInner
+
+from sap_ai_sdk_context_registry._generated.models.tabular_artifact_details_metadata_inner_columns_inner import (
+    TabularArtifactDetailsMetadataInnerColumnsInner,
+)
 
 
 class TabularArtifactDetailsMetadataInner(BaseModel):
@@ -24,7 +26,7 @@ class TabularArtifactDetailsMetadataInner(BaseModel):
     TabularArtifactDetailsMetadataInner
     """
     type: StrictStr = Field(description="Type of metadata (e.g., csn)", json_schema_extra={"examples": ["csn"]})
-    columns: List[TabularArtifactDetailsMetadataInnerColumnsInner] = Field(description="Array of column definitions extracted from CSN schema")
+    columns: list[TabularArtifactDetailsMetadataInnerColumnsInner] = Field(description="Array of column definitions extracted from CSN schema")
 
     model_config = ConfigDict(
         validate_by_name=True,

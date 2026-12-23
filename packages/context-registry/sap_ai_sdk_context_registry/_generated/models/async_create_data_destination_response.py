@@ -14,8 +14,9 @@
 
 from __future__ import annotations
 
+from typing import Optional
+
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
 
 
 class AsyncCreateDataDestinationResponse(BaseModel):
@@ -23,7 +24,7 @@ class AsyncCreateDataDestinationResponse(BaseModel):
     AsyncCreateDataDestinationResponse
     """
     name: StrictStr = Field(description="Name of the data destination being created")
-    subject_patterns: Optional[List[StrictStr]] = Field(default=None, description="Subject pattern for HDL authentication and btp cred store", alias="subjectPatterns")
+    subject_patterns: Optional[list[StrictStr]] = Field(default=None, description="Subject pattern for HDL authentication and btp cred store", alias="subjectPatterns")
 
     model_config = ConfigDict(
         validate_by_name=True,

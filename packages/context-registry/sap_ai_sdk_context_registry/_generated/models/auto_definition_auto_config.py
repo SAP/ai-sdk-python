@@ -14,9 +14,13 @@
 
 from __future__ import annotations
 
+from typing import Optional
+
 from pydantic import BaseModel, ConfigDict, Field
-from typing import Any, ClassVar, Dict, Optional
-from sap_ai_sdk_context_registry._generated.models.auto_definition_auto_config_csv_options import AutoDefinitionAutoConfigCsvOptions
+
+from sap_ai_sdk_context_registry._generated.models.auto_definition_auto_config_csv_options import (
+    AutoDefinitionAutoConfigCsvOptions,
+)
 
 
 class AutoDefinitionAutoConfig(BaseModel):

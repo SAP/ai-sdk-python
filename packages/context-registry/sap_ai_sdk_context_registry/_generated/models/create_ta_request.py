@@ -13,11 +13,15 @@
 
 
 from __future__ import annotations
+
 import re
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from typing import Annotated, Any, ClassVar, Dict, Literal
-from sap_ai_sdk_context_registry._generated.models.create_ta_request_csn_metadata import CreateTARequestCsnMetadata
+
+from sap_ai_sdk_context_registry._generated.models.create_ta_request_csn_metadata import (
+    CreateTARequestCsnMetadata,
+)
 
 
 class CreateTARequest(BaseModel):

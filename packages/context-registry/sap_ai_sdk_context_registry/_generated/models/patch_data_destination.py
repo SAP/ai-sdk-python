@@ -14,17 +14,23 @@
 
 from __future__ import annotations
 
+from typing import Annotated, Optional
+
 from pydantic import BaseModel, ConfigDict, Field
-from typing import Annotated, Any, ClassVar, Dict, List, Optional
-from sap_ai_sdk_context_registry._generated.models.label_key_value_pair import LabelKeyValuePair
-from sap_ai_sdk_context_registry._generated.models.patch_data_destination_config import PatchDataDestinationConfig
+
+from sap_ai_sdk_context_registry._generated.models.label_key_value_pair import (
+    LabelKeyValuePair,
+)
+from sap_ai_sdk_context_registry._generated.models.patch_data_destination_config import (
+    PatchDataDestinationConfig,
+)
 
 
 class PatchDataDestination(BaseModel):
     """
     PatchDataDestination
     """
-    labels: Optional[List[LabelKeyValuePair]] = Field(default=None, json_schema_extra={"examples": [[{"key": "ext.ai.sap.com/environment", "value": "prod"}]]})
+    labels: Optional[list[LabelKeyValuePair]] = Field(default=None, json_schema_extra={"examples": [[{"key": "ext.ai.sap.com/environment", "value": "prod"}]]})
     description: Optional[Annotated[str, Field(strict=True, max_length=253)]] = Field(default=None, description="Data destination description.")
     config: Optional[PatchDataDestinationConfig] = None
 

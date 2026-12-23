@@ -8,14 +8,14 @@ This directory is dev tooling only. Nothing in here is published.
 
 ## Prerequisites
 
-A JDK 17+ on the `PATH`. Maven is not needed, because `./mvnw` downloads the pinned version.
+A JDK 17+ and `uv` on the `PATH`. Maven is not needed, because `./mvnw` downloads the pinned version.
 
 ## Usage
 
 From the repository root:
 
 ```sh
-make generate            # same as: cd codegen && ./mvnw -B package
+make generate            # runs ./mvnw package, then cleans up generated model imports with ruff
 ```
 
 This compiles the generator, runs its tests and regenerates **all** clients.
@@ -47,7 +47,7 @@ packages/<service>/
 | Customization | Effect |
 |---|---|
 | `x-sap-cloud-sdk-operation-name` | Replaces the `operationId`, which determines the method name. Names that collide across API classes are scoped internally and still render with the short name. |
-| Component response schema lifting | Lifts inline object schemas in `components.responses` into `components.schemas` (e.g. `ErrorResponse`) so shared errors aren't named after the first referencing operation. |
+| Component response schema titles | Assigns a `title` from the response key to untitled inline schemas in `components.responses` before `InlineModelResolver` runs (e.g. `BadRequest`, `NotFound`) so response models aren't named after the first referencing operation. |
 | `allOf` `additionalProperties: false` | Propagates `additionalProperties: false` from `allOf` base schemas to composed models. |
 | `Literal[...]` inline & discriminator enums | Emits `Literal[...]` (with defaults for required single-value fields, including discriminator-mapped `$ref` enums like `AutoDefinition.definition_type`) instead of `StrictStr` + `@field_validator`. |
 | Native Pydantic v2 models (`sap-python/model_*.mustache`, `api_client.mustache`) | Emits plain `BaseModel` classes with `ConfigDict(extra="allow" \| "forbid")`, clean `Enum`s without `from_json`, and PEP 695 `type` union aliases using native `Field(discriminator=...)`. |

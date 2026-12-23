@@ -14,8 +14,9 @@
 
 from __future__ import annotations
 
+from typing import Annotated
+
 from pydantic import BaseModel, ConfigDict, Field
-from typing import Annotated, Any, ClassVar, Dict
 
 
 class S3ConnectionConfig(BaseModel):

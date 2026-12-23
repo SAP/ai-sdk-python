@@ -15,10 +15,16 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Literal, Optional
+
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
-from typing import Any, ClassVar, Dict, List, Literal, Optional
-from sap_ai_sdk_context_registry._generated.models.data_destination_status import DataDestinationStatus
-from sap_ai_sdk_context_registry._generated.models.label_key_value_pair import LabelKeyValuePair
+
+from sap_ai_sdk_context_registry._generated.models.data_destination_status import (
+    DataDestinationStatus,
+)
+from sap_ai_sdk_context_registry._generated.models.label_key_value_pair import (
+    LabelKeyValuePair,
+)
 
 
 class DeltaSharingDataDestinationGetResponse(BaseModel):
@@ -27,7 +33,7 @@ class DeltaSharingDataDestinationGetResponse(BaseModel):
     """
     name: StrictStr
     description: Optional[StrictStr] = None
-    labels: Optional[List[LabelKeyValuePair]] = Field(default=None, json_schema_extra={"examples": [[{"key": "ext.ai.sap.com/environment", "value": "prod"}]]})
+    labels: Optional[list[LabelKeyValuePair]] = Field(default=None, json_schema_extra={"examples": [[{"key": "ext.ai.sap.com/environment", "value": "prod"}]]})
     status: Optional[DataDestinationStatus] = None
     error_message: Optional[StrictStr] = Field(default=None, description="Detailed error message if the Data Destination creation failed", alias="errorMessage")
     created_at: datetime = Field(alias="createdAt", json_schema_extra={"examples": ["2024-02-15T12:45:00Z"]})

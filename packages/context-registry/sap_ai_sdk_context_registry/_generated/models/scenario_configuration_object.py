@@ -15,12 +15,20 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Optional
+
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
-from sap_ai_sdk_context_registry._generated.models.context_selection_strategy import ContextSelectionStrategy
+
+from sap_ai_sdk_context_registry._generated.models.context_selection_strategy import (
+    ContextSelectionStrategy,
+)
 from sap_ai_sdk_context_registry._generated.models.label import Label
-from sap_ai_sdk_context_registry._generated.models.scenario_configuration_status import ScenarioConfigurationStatus
-from sap_ai_sdk_context_registry._generated.models.tabular_artifact_config import TabularArtifactConfig
+from sap_ai_sdk_context_registry._generated.models.scenario_configuration_status import (
+    ScenarioConfigurationStatus,
+)
+from sap_ai_sdk_context_registry._generated.models.tabular_artifact_config import (
+    TabularArtifactConfig,
+)
 
 
 class ScenarioConfigurationObject(BaseModel):
@@ -30,8 +38,8 @@ class ScenarioConfigurationObject(BaseModel):
     name: StrictStr = Field(description="Name of the scenario configuration", json_schema_extra={"examples": ["scm-bdc-def-v2"]})
     description: Optional[StrictStr] = Field(default=None, description="Optional description text", json_schema_extra={"examples": ["Production BDC scenario for customer data analysis"]})
     context_selection_strategy: Optional[ContextSelectionStrategy] = Field(default=None, alias="contextSelectionStrategy")
-    tabular_artifacts: List[TabularArtifactConfig] = Field(description="List of tabular artifacts", alias="tabularArtifacts")
-    labels: Optional[List[Label]] = Field(default=None, description="List of labels for the scenario configuration")
+    tabular_artifacts: list[TabularArtifactConfig] = Field(description="List of tabular artifacts", alias="tabularArtifacts")
+    labels: Optional[list[Label]] = Field(default=None, description="List of labels for the scenario configuration")
     status: Optional[ScenarioConfigurationStatus] = None
     error_message: Optional[StrictStr] = Field(default=None, description="Detailed error message if the Scenario Configuration creation failed", alias="errorMessage")
     created_at: datetime = Field(alias="createdAt", json_schema_extra={"examples": ["2024-02-15T12:45:00Z"]})

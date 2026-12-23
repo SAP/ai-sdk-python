@@ -14,9 +14,13 @@
 
 from __future__ import annotations
 
+from typing import Optional
+
 from pydantic import BaseModel, ConfigDict, StrictInt
-from typing import Any, ClassVar, Dict, List, Optional
-from sap_ai_sdk_context_registry._generated.models.get_data_destination import GetDataDestination
+
+from sap_ai_sdk_context_registry._generated.models.get_data_destination import (
+    GetDataDestination,
+)
 
 
 class GetDataDestinations(BaseModel):
@@ -24,7 +28,7 @@ class GetDataDestinations(BaseModel):
     GetDataDestinations
     """
     count: Optional[StrictInt] = None
-    resources: List[GetDataDestination]
+    resources: list[GetDataDestination]
 
     model_config = ConfigDict(
         validate_by_name=True,

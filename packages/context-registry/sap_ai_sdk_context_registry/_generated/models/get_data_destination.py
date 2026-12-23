@@ -13,11 +13,20 @@
 
 
 from __future__ import annotations
+
+from typing import Annotated, Union
+
 from pydantic import Field
-from typing import Annotated, Optional, Union
-from sap_ai_sdk_context_registry._generated.models.delta_sharing_data_destination_get_response import DeltaSharingDataDestinationGetResponse
-from sap_ai_sdk_context_registry._generated.models.hdl_data_destination_get_response import HDLDataDestinationGetResponse
-from sap_ai_sdk_context_registry._generated.models.object_store_data_destination_get_response import ObjectStoreDataDestinationGetResponse
+
+from sap_ai_sdk_context_registry._generated.models.delta_sharing_data_destination_get_response import (
+    DeltaSharingDataDestinationGetResponse,
+)
+from sap_ai_sdk_context_registry._generated.models.hdl_data_destination_get_response import (
+    HDLDataDestinationGetResponse,
+)
+from sap_ai_sdk_context_registry._generated.models.object_store_data_destination_get_response import (
+    ObjectStoreDataDestinationGetResponse,
+)
 
 type GetDataDestination = Annotated[
     Union[

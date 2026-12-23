@@ -15,11 +15,19 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Literal, Optional
+
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
-from typing import Any, ClassVar, Dict, List, Literal, Optional
-from sap_ai_sdk_context_registry._generated.models.tabular_artifact_details_csn_metadata import TabularArtifactDetailsCsnMetadata
-from sap_ai_sdk_context_registry._generated.models.tabular_artifact_details_metadata_inner import TabularArtifactDetailsMetadataInner
-from sap_ai_sdk_context_registry._generated.models.tabular_artifact_status import TabularArtifactStatus
+
+from sap_ai_sdk_context_registry._generated.models.tabular_artifact_details_csn_metadata import (
+    TabularArtifactDetailsCsnMetadata,
+)
+from sap_ai_sdk_context_registry._generated.models.tabular_artifact_details_metadata_inner import (
+    TabularArtifactDetailsMetadataInner,
+)
+from sap_ai_sdk_context_registry._generated.models.tabular_artifact_status import (
+    TabularArtifactStatus,
+)
 
 
 class TabularArtifactDetails(BaseModel):
@@ -38,7 +46,7 @@ class TabularArtifactDetails(BaseModel):
     status: TabularArtifactStatus
     error_message: Optional[StrictStr] = Field(default=None, description="Detailed error message if the Tabular Artifact creation failed", alias="errorMessage")
     csn_metadata: Optional[TabularArtifactDetailsCsnMetadata] = Field(default=None, alias="csnMetadata")
-    metadata: Optional[List[TabularArtifactDetailsMetadataInner]] = Field(default=None, description="Schema metadata containing column definitions based on CSN ")
+    metadata: Optional[list[TabularArtifactDetailsMetadataInner]] = Field(default=None, description="Schema metadata containing column definitions based on CSN ")
     created_at: datetime = Field(alias="createdAt")
     updated_at: datetime = Field(alias="updatedAt")
 

@@ -14,8 +14,9 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict
-from typing import Any, ClassVar, Dict, Literal
 
 
 class ValidationOkResponse(BaseModel):

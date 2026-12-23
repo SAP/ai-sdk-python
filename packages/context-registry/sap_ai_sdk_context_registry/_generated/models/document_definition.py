@@ -14,8 +14,10 @@
 
 from __future__ import annotations
 
+from typing import Any, Literal
+
 from pydantic import BaseModel, ConfigDict, Field
-from typing import Any, ClassVar, Dict, Literal
+
 from sap_ai_sdk_context_registry._generated.models.definition_type import DefinitionType
 
 
@@ -24,7 +26,7 @@ class DocumentDefinition(BaseModel):
     DocumentDefinition
     """
     definition_type: Literal[DefinitionType.DOCUMENT] = Field(default=DefinitionType.DOCUMENT, alias="definitionType")
-    document: Dict[str, Any] = Field(description="CSN document content used to create Tabular Artifact (required if definitionType is DOCUMENT)")
+    document: dict[str, Any] = Field(description="CSN document content used to create Tabular Artifact (required if definitionType is DOCUMENT)")
 
     model_config = ConfigDict(
         validate_by_name=True,

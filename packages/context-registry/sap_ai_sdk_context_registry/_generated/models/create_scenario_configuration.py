@@ -14,11 +14,17 @@
 
 from __future__ import annotations
 
+from typing import Annotated, Optional
+
 from pydantic import BaseModel, ConfigDict, Field
-from typing import Annotated, Any, ClassVar, Dict, List, Optional
-from sap_ai_sdk_context_registry._generated.models.context_selection_strategy import ContextSelectionStrategy
+
+from sap_ai_sdk_context_registry._generated.models.context_selection_strategy import (
+    ContextSelectionStrategy,
+)
 from sap_ai_sdk_context_registry._generated.models.label import Label
-from sap_ai_sdk_context_registry._generated.models.tabular_artifact_config import TabularArtifactConfig
+from sap_ai_sdk_context_registry._generated.models.tabular_artifact_config import (
+    TabularArtifactConfig,
+)
 
 
 class CreateScenarioConfiguration(BaseModel):
@@ -27,8 +33,8 @@ class CreateScenarioConfiguration(BaseModel):
     """
     description: Optional[Annotated[str, Field(strict=True, max_length=253)]] = Field(default=None, description="Optional description text for the scenario configuration", json_schema_extra={"examples": ["Production HR scenario for customer data analysis"]})
     context_selection_strategy: Optional[ContextSelectionStrategy] = Field(default=None, alias="contextSelectionStrategy")
-    tabular_artifacts: Annotated[List[TabularArtifactConfig], Field(min_length=1)] = Field(description="List of tabular artifacts", alias="tabularArtifacts")
-    labels: Optional[List[Label]] = Field(default=None, description="Optional labels for metadata tagging")
+    tabular_artifacts: Annotated[list[TabularArtifactConfig], Field(min_length=1)] = Field(description="List of tabular artifacts", alias="tabularArtifacts")
+    labels: Optional[list[Label]] = Field(default=None, description="Optional labels for metadata tagging")
 
     model_config = ConfigDict(
         validate_by_name=True,

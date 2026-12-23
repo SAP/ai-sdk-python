@@ -14,9 +14,13 @@
 
 from __future__ import annotations
 
+from typing import Literal, Optional
+
 from pydantic import BaseModel, ConfigDict, Field
-from typing import Any, ClassVar, Dict, Literal, Optional
-from sap_ai_sdk_context_registry._generated.models.auto_definition_auto_config import AutoDefinitionAutoConfig
+
+from sap_ai_sdk_context_registry._generated.models.auto_definition_auto_config import (
+    AutoDefinitionAutoConfig,
+)
 from sap_ai_sdk_context_registry._generated.models.definition_type import DefinitionType
 
 

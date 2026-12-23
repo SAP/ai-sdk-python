@@ -13,9 +13,15 @@
 
 
 from __future__ import annotations
-from typing import Optional, Union
-from sap_ai_sdk_context_registry._generated.models.azure_patch_config import AzurePatchConfig
-from sap_ai_sdk_context_registry._generated.models.gcs_patch_config import GCSPatchConfig
+
+from typing import Union
+
+from sap_ai_sdk_context_registry._generated.models.azure_patch_config import (
+    AzurePatchConfig,
+)
+from sap_ai_sdk_context_registry._generated.models.gcs_patch_config import (
+    GCSPatchConfig,
+)
 from sap_ai_sdk_context_registry._generated.models.s3_patch_config import S3PatchConfig
 
 type PatchDataDestinationConfig = Union[

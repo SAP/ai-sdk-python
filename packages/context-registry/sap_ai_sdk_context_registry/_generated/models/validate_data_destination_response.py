@@ -13,10 +13,17 @@
 
 
 from __future__ import annotations
+
+from typing import Annotated, Union
+
 from pydantic import Field
-from typing import Annotated, Optional, Union
-from sap_ai_sdk_context_registry._generated.models.validation_failed_response import ValidationFailedResponse
-from sap_ai_sdk_context_registry._generated.models.validation_ok_response import ValidationOkResponse
+
+from sap_ai_sdk_context_registry._generated.models.validation_failed_response import (
+    ValidationFailedResponse,
+)
+from sap_ai_sdk_context_registry._generated.models.validation_ok_response import (
+    ValidationOkResponse,
+)
 
 type ValidateDataDestinationResponse = Annotated[
     Union[

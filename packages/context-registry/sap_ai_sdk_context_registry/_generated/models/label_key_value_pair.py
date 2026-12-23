@@ -13,24 +13,25 @@
 
 
 from __future__ import annotations
+
 import re
+from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from typing import Annotated, Any, ClassVar, Dict
 
 
 class LabelKeyValuePair(BaseModel):
     """
     LabelKeyValuePair
     """
-    key: Annotated[str, Field(min_length=1, strict=True, max_length=63)] = Field(description="Label key following SAP AI Core format: (ext|int).ai.sap.com/suffix")
+    key: Annotated[str, Field(min_length=1, strict=True, max_length=63)] = Field(description="Label key must start with 'ext.ai.sap.com/' and follow the pattern")
     value: Annotated[str, Field(min_length=1, strict=True, max_length=63)] = Field(description="Label value")
 
     @field_validator('key', mode="before")
     def key_validate_regular_expression(cls, value):
         """Validates the regular expression"""
-        if isinstance(value, str) and not re.match(r"^(ext|int)\.ai\.sap\.com\/(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9]){1,48}$", value):
-            raise ValueError(r"must validate the regular expression /^(ext|int)\.ai\.sap\.com\/(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9]){1,48}$/")
+        if isinstance(value, str) and not re.match(r"^(ext)\.ai\.sap\.com\/(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9]){1,48}$", value):
+            raise ValueError(r"must validate the regular expression /^(ext)\.ai\.sap\.com\/(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9]){1,48}$/")
         return value
 
     @field_validator('value', mode="before")

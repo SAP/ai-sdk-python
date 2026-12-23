@@ -14,8 +14,10 @@
 
 from __future__ import annotations
 
+from typing import Annotated, Optional
+
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
-from typing import Annotated, Any, ClassVar, Dict, List, Optional
+
 from sap_ai_sdk_context_registry._generated.models.csn_definition import CSNDefinition
 
 
@@ -24,7 +26,7 @@ class CreateTARequestCsnMetadata(BaseModel):
     Metadata of artifact in CSN format. For AUTO definition type, entityName is optional and will be derived from the file name if not provided.
     """
     entity_name: Optional[StrictStr] = Field(default=None, description="Name of the entity in CSN model. Required for DOCUMENT and REFERENCE types. Optional for AUTO type (defaults to file name without extension).", alias="entityName")
-    selected_columns: Optional[Annotated[List[StrictStr], Field(min_length=1)]] = Field(default=None, description="List of selected columns from the source file to be included in the TA", alias="selectedColumns", json_schema_extra={"examples": [["customer_id", "customer_name", "purchase_amount"]]})
+    selected_columns: Optional[Annotated[list[StrictStr], Field(min_length=1)]] = Field(default=None, description="List of selected columns from the source file to be included in the TA", alias="selectedColumns", json_schema_extra={"examples": [["customer_id", "customer_name", "purchase_amount"]]})
     definition: CSNDefinition
 
     model_config = ConfigDict(

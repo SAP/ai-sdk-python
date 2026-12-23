@@ -14,8 +14,10 @@
 
 from __future__ import annotations
 
+from typing import Annotated
+
 from pydantic import BaseModel, ConfigDict, Field
-from typing import Annotated, Any, ClassVar, Dict, List
+
 from sap_ai_sdk_context_registry._generated.models.label import Label
 
 
@@ -23,7 +25,7 @@ class SearchScenarioConfiguration(BaseModel):
     """
     SearchScenarioConfiguration
     """
-    labels: Annotated[List[Label], Field(min_length=1)] = Field(description="Labels to search for (must match all specified labels)")
+    labels: Annotated[list[Label], Field(min_length=1)] = Field(description="Labels to search for (must match all specified labels)")
 
     model_config = ConfigDict(
         validate_by_name=True,

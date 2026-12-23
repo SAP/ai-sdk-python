@@ -39,8 +39,10 @@ __all__ = [
     "AzureConnectionConfigBase",
     "AzureDataDestinationCreateRequest",
     "AzurePatchConfig",
+    "BadRequest",
     "BaseDataDestinationResponse",
     "CSNDefinition",
+    "Conflict",
     "ContextSelectionStrategy",
     "CreateDataDestination",
     "CreateScenarioConfiguration",
@@ -55,7 +57,6 @@ __all__ = [
     "DeltaSharingDataDestinationGetResponse",
     "DetailsErrorResponse",
     "DocumentDefinition",
-    "ErrorResponse",
     "GCSConnectionConfig",
     "GCSConnectionConfigBase",
     "GCSDataDestinationCreateRequest",
@@ -68,6 +69,7 @@ __all__ = [
     "HDLDataDestinationGetResponse",
     "Label",
     "LabelKeyValuePair",
+    "NotFound",
     "ObjectStoreDataDestinationGetResponse",
     "PatchDataDestination",
     "PatchDataDestinationConfig",
@@ -83,6 +85,7 @@ __all__ = [
     "ScenarioConfigurationStatus",
     "SearchDestinationsRequest",
     "SearchScenarioConfiguration",
+    "ServerError",
     "TabularArtifactConfig",
     "TabularArtifactDataPreview",
     "TabularArtifactDetails",
@@ -91,6 +94,7 @@ __all__ = [
     "TabularArtifactDetailsMetadataInnerColumnsInner",
     "TabularArtifactListResponse",
     "TabularArtifactStatus",
+    "UnprocessableEntity",
     "ValidateAzureRequest",
     "ValidateDataDestinationRequest",
     "ValidateDataDestinationResponse",
@@ -126,8 +130,10 @@ from sap_ai_sdk_context_registry._generated.models.azure_connection_config impor
 from sap_ai_sdk_context_registry._generated.models.azure_connection_config_base import AzureConnectionConfigBase as AzureConnectionConfigBase
 from sap_ai_sdk_context_registry._generated.models.azure_data_destination_create_request import AzureDataDestinationCreateRequest as AzureDataDestinationCreateRequest
 from sap_ai_sdk_context_registry._generated.models.azure_patch_config import AzurePatchConfig as AzurePatchConfig
+from sap_ai_sdk_context_registry._generated.models.bad_request import BadRequest as BadRequest
 from sap_ai_sdk_context_registry._generated.models.base_data_destination_response import BaseDataDestinationResponse as BaseDataDestinationResponse
 from sap_ai_sdk_context_registry._generated.models.csn_definition import CSNDefinition as CSNDefinition
+from sap_ai_sdk_context_registry._generated.models.conflict import Conflict as Conflict
 from sap_ai_sdk_context_registry._generated.models.context_selection_strategy import ContextSelectionStrategy as ContextSelectionStrategy
 from sap_ai_sdk_context_registry._generated.models.create_data_destination import CreateDataDestination as CreateDataDestination
 from sap_ai_sdk_context_registry._generated.models.create_scenario_configuration import CreateScenarioConfiguration as CreateScenarioConfiguration
@@ -142,7 +148,6 @@ from sap_ai_sdk_context_registry._generated.models.delta_sharing_data_destinatio
 from sap_ai_sdk_context_registry._generated.models.delta_sharing_data_destination_get_response import DeltaSharingDataDestinationGetResponse as DeltaSharingDataDestinationGetResponse
 from sap_ai_sdk_context_registry._generated.models.details_error_response import DetailsErrorResponse as DetailsErrorResponse
 from sap_ai_sdk_context_registry._generated.models.document_definition import DocumentDefinition as DocumentDefinition
-from sap_ai_sdk_context_registry._generated.models.error_response import ErrorResponse as ErrorResponse
 from sap_ai_sdk_context_registry._generated.models.gcs_connection_config import GCSConnectionConfig as GCSConnectionConfig
 from sap_ai_sdk_context_registry._generated.models.gcs_connection_config_base import GCSConnectionConfigBase as GCSConnectionConfigBase
 from sap_ai_sdk_context_registry._generated.models.gcs_data_destination_create_request import GCSDataDestinationCreateRequest as GCSDataDestinationCreateRequest
@@ -155,6 +160,7 @@ from sap_ai_sdk_context_registry._generated.models.hdl_data_destination_create_r
 from sap_ai_sdk_context_registry._generated.models.hdl_data_destination_get_response import HDLDataDestinationGetResponse as HDLDataDestinationGetResponse
 from sap_ai_sdk_context_registry._generated.models.label import Label as Label
 from sap_ai_sdk_context_registry._generated.models.label_key_value_pair import LabelKeyValuePair as LabelKeyValuePair
+from sap_ai_sdk_context_registry._generated.models.not_found import NotFound as NotFound
 from sap_ai_sdk_context_registry._generated.models.object_store_data_destination_get_response import ObjectStoreDataDestinationGetResponse as ObjectStoreDataDestinationGetResponse
 from sap_ai_sdk_context_registry._generated.models.patch_data_destination import PatchDataDestination as PatchDataDestination
 from sap_ai_sdk_context_registry._generated.models.patch_data_destination_config import PatchDataDestinationConfig as PatchDataDestinationConfig
@@ -170,6 +176,7 @@ from sap_ai_sdk_context_registry._generated.models.scenario_configuration_object
 from sap_ai_sdk_context_registry._generated.models.scenario_configuration_status import ScenarioConfigurationStatus as ScenarioConfigurationStatus
 from sap_ai_sdk_context_registry._generated.models.search_destinations_request import SearchDestinationsRequest as SearchDestinationsRequest
 from sap_ai_sdk_context_registry._generated.models.search_scenario_configuration import SearchScenarioConfiguration as SearchScenarioConfiguration
+from sap_ai_sdk_context_registry._generated.models.server_error import ServerError as ServerError
 from sap_ai_sdk_context_registry._generated.models.tabular_artifact_config import TabularArtifactConfig as TabularArtifactConfig
 from sap_ai_sdk_context_registry._generated.models.tabular_artifact_data_preview import TabularArtifactDataPreview as TabularArtifactDataPreview
 from sap_ai_sdk_context_registry._generated.models.tabular_artifact_details import TabularArtifactDetails as TabularArtifactDetails
@@ -178,6 +185,7 @@ from sap_ai_sdk_context_registry._generated.models.tabular_artifact_details_meta
 from sap_ai_sdk_context_registry._generated.models.tabular_artifact_details_metadata_inner_columns_inner import TabularArtifactDetailsMetadataInnerColumnsInner as TabularArtifactDetailsMetadataInnerColumnsInner
 from sap_ai_sdk_context_registry._generated.models.tabular_artifact_list_response import TabularArtifactListResponse as TabularArtifactListResponse
 from sap_ai_sdk_context_registry._generated.models.tabular_artifact_status import TabularArtifactStatus as TabularArtifactStatus
+from sap_ai_sdk_context_registry._generated.models.unprocessable_entity import UnprocessableEntity as UnprocessableEntity
 from sap_ai_sdk_context_registry._generated.models.validate_azure_request import ValidateAzureRequest as ValidateAzureRequest
 from sap_ai_sdk_context_registry._generated.models.validate_data_destination_request import ValidateDataDestinationRequest as ValidateDataDestinationRequest
 from sap_ai_sdk_context_registry._generated.models.validate_data_destination_response import ValidateDataDestinationResponse as ValidateDataDestinationResponse
