@@ -1,6 +1,6 @@
 """Drop-in replacements for langchain_google_genai models with SAP AI Core integration."""
 
-from typing import Optional
+from typing import Any, Optional
 
 from langchain_google_genai import ChatGoogleGenerativeAI as ChatGoogleGenerativeAI_
 from langchain_google_genai import (
