@@ -33,7 +33,6 @@ from integration_tests.test_helpers import (
 )
 
 
-@unittest.skip("Skip until grounding service in test landscape working again")
 class TestGrounding(OrchestrationServiceTestBase):
     def setUp(self):
         super().setUp()
@@ -121,7 +120,6 @@ class TestGrounding(OrchestrationServiceTestBase):
 
         self.assertIn("SAP AI Core", response.final_result.choices[0].message.content)
 
-    @unittest.skip("Skip until relevant test setup is fixed")
     @with_retry_on_missing_resource(max_retries=3, delay=2.0)
     def test_grounding_vector(self):
         """

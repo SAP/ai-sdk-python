@@ -27,7 +27,6 @@ from integration_tests.test_helpers import (
 )
 
 
-@unittest.skip("Skip until grounding service in test landscape working again")
 @retry_on_429_or_503_class()
 class TestGrounding(OrchestrationServiceTestBase):
     def setUp(self):
@@ -104,7 +103,6 @@ class TestGrounding(OrchestrationServiceTestBase):
             "SAP AI Core", response.orchestration_result.choices[0].message.content
         )
 
-    @unittest.skip("Skip until relevant test setup is fixed")
     def test_grounding_vector(self):
         """
         Test grounding based on vector store created with Data API.
