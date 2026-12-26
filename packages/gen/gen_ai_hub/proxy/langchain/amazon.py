@@ -1,7 +1,5 @@
-import logging
-from typing import Dict, Optional, List, Any
+from typing import Any, Dict, Optional
 
-from botocore.config import Config
 from langchain_aws import (
     ChatBedrock as ChatBedrock_,
     ChatBedrockConverse as ChatBedrockConverse_,
@@ -63,7 +61,10 @@ class AICoreBedrockBaseModel(BaseModel):
             "config_name": config_name,
             "proxy_client": proxy_client,
         }
-        kwargs["client_params"] = client_params
+
+        model_kwargs = dict(kwargs.pop("model_kwargs", None) or {})
+        model_kwargs["client_params"] = client_params
+        kwargs["model_kwargs"] = model_kwargs
         super().__init__(*args, model_id=model_id, **kwargs)
 
     @staticmethod
@@ -96,6 +97,7 @@ class AICoreBedrockBaseModel(BaseModel):
         return f"{provider}.{model_name}-{model_version}"
 
     # pylint: disable=no-self-argument
+
     @model_validator(mode="before")
     def validate_environment(cls, values: Dict) -> Dict:
         """Validates and sets up the environment for the model.
@@ -162,6 +164,7 @@ class ChatBedrockConverse(AICoreBedrockBaseModel, ChatBedrockConverse_):
         # Extract parameters from model_kwargs to avoid circular reference issues
         model_kwargs = kwargs.get("model_kwargs", {})
         if isinstance(model_kwargs, dict):
+            model_kwargs = dict(model_kwargs)
             # Extract common parameters that should be passed directly
             for param_name in ["temperature", "max_tokens", "top_p", "stop_sequences"]:
                 if param_name in model_kwargs and param_name not in kwargs:
@@ -183,48 +186,8 @@ class BedrockEmbeddings(AICoreBedrockBaseModel, BedrockEmbeddings_):
         super().__init__(*args, **kwargs)
 
 
-def _build_bedrock_model_kwargs(
-    deployment: Deployment,
-    temperature: float,
-    max_tokens: int,
-    top_k: Optional[int],
-    top_p: float,
-    stop_sequences: Optional[List[str]],
-    config: Optional[Config],
-) -> Dict[str, Any]:
-    """Builds the model_kwargs dictionary for Bedrock models."""
-    if top_k:
-        logging.warning(
-            "Top-k is disabled for Amazon Bedrock models. Ignoring top-k value."
-        )
-
-    model_kwargs = {"temperature": temperature}
-
-    if config:
-        model_kwargs["config"] = config
-
-    if deployment.model_name.startswith("anthropic"):
-        model_kwargs["max_tokens"] = max_tokens
-        model_kwargs["top_p"] = top_p
-    else:  # Assuming Amazon bedrock models otherwise
-        model_kwargs["maxTokenCount"] = max_tokens
-        model_kwargs["topP"] = top_p
-        if stop_sequences:
-            model_kwargs["stopSequences"] = stop_sequences
-
-    return model_kwargs
-
-
 def init_chat_model(
-    proxy_client: BaseProxyClient,
-    deployment: Deployment,
-    temperature: float = 0.0,
-    max_tokens: int = 256,
-    top_k: Optional[int] = None,
-    top_p: float = 1.0,
-    stop_sequences: List[str] = None,
-    model_id: Optional[str] = "",
-    config: Optional[Config] = None,
+    proxy_client: BaseProxyClient, deployment: Deployment, **kwargs: Any
 ):
     """Initializes a chat model using the legacy Bedrock Invoke API (`ChatBedrock`).
 
@@ -232,94 +195,39 @@ def init_chat_model(
     :type proxy_client: BaseProxyClient
     :param deployment: the deployment information
     :type deployment: Deployment
-    :param temperature: the temperature for the model, defaults to 0.0
-    :type temperature: float, optional
-    :param max_tokens: the maximum number of tokens to generate, defaults to 256
-    :type max_tokens: int, optional
-    :param top_k: the top-k sampling parameter, defaults to None
-    :type top_k: Optional[int], optional
-    :param top_p: the top-p sampling parameter, defaults to 1.0
-    :type top_p: float, optional
-    :param stop_sequences: the stop sequences for the model, defaults to None
-    :type stop_sequences: List[str], optional
-    :param model_id: the model identifier, defaults to ''
-    :type model_id: Optional[str], optional
-    :param config: the botocore configuration, defaults to None
-    :type config: Optional[Config], optional
+    :param kwargs: model parameters forwarded to `ChatBedrock`, all optional.
     :return: the initialized chat model
     :rtype: ChatBedrock
     """
-
-    model_kwargs = _build_bedrock_model_kwargs(
-        deployment=deployment,
-        temperature=temperature,
-        max_tokens=max_tokens,
-        top_k=top_k,
-        top_p=top_p,
-        stop_sequences=stop_sequences,
-        config=config,
-    )
-
     return ChatBedrock(
         model_name=deployment.model_name,
-        model_id=model_id,
         deployment_id=deployment.deployment_id,
         proxy_client=proxy_client,
-        model_kwargs=model_kwargs,
+        **kwargs,
     )
 
 
 def init_chat_converse_model(
-    proxy_client: BaseProxyClient,
-    deployment: Deployment,
-    temperature: float = 0.0,
-    max_tokens: int = 256,
-    top_k: Optional[int] = None,
-    top_p: float = 1.0,
-    stop_sequences: List[str] = None,
-    model_id: Optional[str] = "",
-    config: Optional[Config] = None,
+    proxy_client: BaseProxyClient, deployment: Deployment, **kwargs: Any
 ):
     """Initializes a chat model using the newer Bedrock Converse API (`ChatBedrockConverse`).
-    The Converse API offers several advantages over the older Invoke API:
 
-    - Unified interface for different models and modalities.
-
-    - Native support for tool use (function calling).
-
-    - Standardized request/response structure.
+    All keyword arguments are forwarded directly to `ChatBedrockConverse`. Refer to the
+    ``langchain-aws`` documentation for supported model parameters.
 
     :param proxy_client: the proxy client to use
     :type proxy_client: BaseProxyClient
     :param deployment: the deployment information
     :type deployment: Deployment
-    :param temperature: the temperature for the model, defaults to 0.0
-    :type temperature: float, optional
-    :param max_tokens: the maximum number of tokens to generate, defaults to 256
-    :type max_tokens: int, optional
-    :param top_k: the top-k sampling parameter, defaults to None
-    :type top_k: Optional[int], optional
-    :param top_p: the top-p sampling parameter, defaults to 1.0
-    :type top_p: float, optional
-    :param stop_sequences: the stop sequences for the model, defaults to None
-    :type stop_sequences: List[str], optional
-    :param model_id: the model identifier, defaults to ''
-    :type model_id: Optional[str], optional
-    :param config: the botocore configuration, defaults to None
-    :type config: Optional[Config], optional
+    :param kwargs: model parameters forwarded to `ChatBedrockConverse`, all optional.
     :return: the initialized chat model
     :rtype: ChatBedrockConverse
     """
     return ChatBedrockConverse(
         model_name=deployment.model_name,
-        model_id=model_id,
         deployment_id=deployment.deployment_id,
         proxy_client=proxy_client,
-        temperature=temperature,
-        max_tokens=max_tokens,
-        top_p=top_p,
-        stop_sequences=stop_sequences,
-        config=config,
+        **kwargs,
     )
 
 

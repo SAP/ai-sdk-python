@@ -1,6 +1,6 @@
 """Drop-in replacements for langchain_google_genai models with SAP AI Core integration."""
 
-from typing import Optional
+from typing import Any, Optional
 
 from langchain_google_genai import ChatGoogleGenerativeAI as ChatGoogleGenerativeAI_
 from langchain_google_genai import (
@@ -142,12 +142,7 @@ class GoogleGenerativeAIEmbeddings(
 
 
 def init_chat_model(
-    proxy_client: BaseProxyClient,
-    deployment: Deployment,
-    temperature: float = 0.0,
-    max_tokens: int = 256,
-    top_k: Optional[int] = None,
-    top_p: float = 1.0,
+    proxy_client: BaseProxyClient, deployment: Deployment, **kwargs: Any
 ):
     """Initialize a ChatGoogleGenerativeAI model with the given parameters.
 
@@ -155,14 +150,7 @@ def init_chat_model(
     :type proxy_client: BaseProxyClient
     :param deployment: deployment information for the model
     :type deployment: Deployment
-    :param temperature: sampling temperature, defaults to 0.0
-    :type temperature: float, optional
-    :param max_tokens: maximum number of tokens to generate, defaults to 256
-    :type max_tokens: int, optional
-    :param top_k: k for top-k sampling, defaults to None
-    :type top_k: Optional[int], optional
-    :param top_p: p for nucleus sampling, defaults to 1.0
-    :type top_p: float, optional
+    :param kwargs: model parameters forwarded to `ChatGoogleGenerativeAI`, all optional.
     :return: initialized ChatGoogleGenerativeAI model
     :rtype: ChatGoogleGenerativeAI
     """
@@ -170,10 +158,7 @@ def init_chat_model(
         model=deployment.model_name,
         deployment_id=deployment.deployment_id,
         proxy_client=proxy_client,
-        temperature=temperature,
-        max_output_tokens=max_tokens,
-        top_k=top_k,
-        top_p=top_p,
+        **kwargs,
     )
 
 
