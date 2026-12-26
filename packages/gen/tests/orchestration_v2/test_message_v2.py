@@ -71,7 +71,7 @@ class TestAssistantMessageValidation(unittest.TestCase):
 
 
 class TestExtraFieldsAllowed(unittest.TestCase):
-    """Response-side models (ResponseBaseModel subclasses) must silently accept
+    """Response-side models must silently accept
     unknown fields so that new API attributes never break existing clients."""
 
     def test_response_chat_message_stores_extra_field(self):

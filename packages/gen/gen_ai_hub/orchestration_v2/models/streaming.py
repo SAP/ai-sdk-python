@@ -6,10 +6,10 @@ from typing import List, Optional
 
 from pydantic import model_validator
 
-from gen_ai_hub.orchestration_v2.models.base import ABCBaseModel as BaseModel
+from gen_ai_hub._base_model import ModelDumpMixin, NoAdditionalPropertiesBaseModel
 
 
-class GlobalStreamOptions(BaseModel):
+class GlobalStreamOptions(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Represents options for streaming content generation.
     Args:
