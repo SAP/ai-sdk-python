@@ -372,13 +372,16 @@ def init_chat_model(
     )
 
 
-def init_embedding_model(proxy_client: BaseProxyClient, deployment: BaseDeployment):
+def init_embedding_model(
+    proxy_client: BaseProxyClient, deployment: BaseDeployment, **kwargs: Any
+):
     """Initialize the OpenAIEmbeddings model.
 
     :param proxy_client: the proxy client
     :type proxy_client: BaseProxyClient
     :param deployment: the deployment
     :type deployment: BaseDeployment
+    :param kwargs: model parameters forwarded to `OpenAIEmbeddings`, all optional.
     :return: the OpenAIEmbeddings model
     :rtype: OpenAIEmbeddings
     """
@@ -386,6 +389,7 @@ def init_embedding_model(proxy_client: BaseProxyClient, deployment: BaseDeployme
         "deployment_id": deployment.deployment_id,
         "proxy_client": proxy_client,
         "chunk_size": 16,
+        **kwargs
     }
     if "nvidia" in deployment.model_name.lower():
         return OpenAIEmbeddings(input_type="query", **kwarg)

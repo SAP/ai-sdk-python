@@ -162,11 +162,14 @@ def init_chat_model(
     )
 
 
-def init_embedding_model(proxy_client: BaseProxyClient, deployment: Deployment):
+def init_embedding_model(
+    proxy_client: BaseProxyClient, deployment: Deployment, **kwargs: Any
+):
     return GoogleGenerativeAIEmbeddings(
         model=deployment.model_name,
         deployment_id=deployment.deployment_id,
         proxy_client=proxy_client,
         config_id=getattr(deployment, "config_id", ""),
         config_name=getattr(deployment, "config_name", ""),
+        **kwargs,
     )

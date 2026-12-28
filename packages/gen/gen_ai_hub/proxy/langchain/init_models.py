@@ -38,6 +38,7 @@ def handle_model_args_kwargs(proxy_client, args: List[Any], kwargs: Dict[str, An
     """
     main_kwarg = proxy_client.deployment_class.get_main_model_identification_kwargs()
     kwarg_names = proxy_client.deployment_class.get_model_identification_kwargs()
+    model_kwargs = {}
     if args:
         model_name = args[0]
         kwargs[main_kwarg] = model_name
@@ -46,7 +47,8 @@ def handle_model_args_kwargs(proxy_client, args: List[Any], kwargs: Dict[str, An
     else:
         raise ValueError("No model identification argument provided")
     model_identification_kwargs = {n: kwargs[n] for n in kwarg_names if n in kwargs}
-    return model_name, model_identification_kwargs, kwargs
+    model_kwargs = {k: v for k, v in kwargs.items() if k not in kwarg_names}
+    return model_name, model_identification_kwargs, model_kwargs
 
 
 class ModelType(Enum):
@@ -59,10 +61,9 @@ def _init_custom_model(
     init_func: Callable,
     args: List[Any],
     kwargs: Dict[str, Any],
-    model_kwargs: Dict[str, Any],
 ):
     proxy_client = proxy_client or get_proxy_client()
-    model_name, model_identification_kwargs, kwargs = handle_model_args_kwargs(
+    model_name, model_identification_kwargs, model_kwargs = handle_model_args_kwargs(
         proxy_client=proxy_client, args=args, kwargs=kwargs
     )
 
@@ -75,9 +76,6 @@ def _init_custom_model(
         deployment = default_f_select_deployment(
             proxy_client, **model_identification_kwargs
         )
-    model_kwargs = {
-        k: v for k, v in model_kwargs.items() if k not in model_identification_kwargs
-    }
     return init_func(proxy_client=proxy_client, deployment=deployment, **model_kwargs)
 
 
@@ -111,28 +109,19 @@ def _init_model(
     args: List[Any],
     kwargs: Dict[str, Any],
     init_func: Optional[Callable] = None,
-    model_kwargs: Optional[Dict[str, Any]] = None,
 ):
     proxy_client = proxy_client or get_proxy_client()
-    model_kwargs = model_kwargs or {}
     if init_func:
         return _init_custom_model(
-            proxy_client=proxy_client,
-            init_func=init_func,
-            args=args,
-            kwargs=kwargs,
-            model_kwargs=model_kwargs,
+            proxy_client=proxy_client, init_func=init_func, args=args, kwargs=kwargs
         )
-    model_name, model_identification_kwargs, kwargs = handle_model_args_kwargs(
+    model_name, model_identification_kwargs, model_kwargs = handle_model_args_kwargs(
         proxy_client=proxy_client, args=args, kwargs=kwargs
     )
     init_func = _get_init_func(model_name, model_type)
     deployment = default_f_select_deployment(
         proxy_client, **model_identification_kwargs
     )
-    model_kwargs = {
-        k: v for k, v in model_kwargs.items() if k not in model_identification_kwargs
-    }
     return init_func(proxy_client=proxy_client, deployment=deployment, **model_kwargs)
 
 
@@ -163,7 +152,6 @@ def init_llm(
         args=args,
         proxy_client=proxy_client,
         model_type=ModelType.LLM,
-        model_kwargs=dict(kwargs),
         init_func=init_func,
         kwargs=kwargs,
     )
@@ -186,17 +174,17 @@ def init_embedding_model(
     :param model_id: id of the Amazon Bedrock model, needed in case a custom Amazon Bedrock model is being
                      initiated (optional)
     :type model_id: str
+    :param kwargs: Model identification kwargs select the deployment; remaining
+        parameters are forwarded directly to the provider's embedding model.
     :return: The initialized embedding model
     :rtype: Embeddings
     """
-    model_kwargs = {}
     if model_id:
-        model_kwargs["model_id"] = model_id
+        kwargs["model_id"] = model_id
     return _init_model(
         args=args,
         proxy_client=proxy_client,
         model_type=ModelType.EMBEDDINGS,
-        model_kwargs=model_kwargs,
         init_func=init_func,
         kwargs=kwargs,
     )

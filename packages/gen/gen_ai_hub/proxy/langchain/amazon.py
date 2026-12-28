@@ -62,7 +62,7 @@ class AICoreBedrockBaseModel(BaseModel):
             "proxy_client": proxy_client,
         }
 
-        model_kwargs = dict(kwargs.pop("model_kwargs", None) or {})
+        model_kwargs = dict(kwargs.get("model_kwargs") or {})
         model_kwargs["client_params"] = client_params
         kwargs["model_kwargs"] = model_kwargs
         super().__init__(*args, model_id=model_id, **kwargs)
@@ -141,9 +141,6 @@ class ChatBedrock(AICoreBedrockBaseModel, ChatBedrock_):
 
     model_config = ConfigDict(extra="allow")
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
 
 class ChatBedrockConverse(AICoreBedrockBaseModel, ChatBedrockConverse_):
     """Drop-in replacement for LangChain ChatBedrockConverse."""
@@ -161,9 +158,9 @@ class ChatBedrockConverse(AICoreBedrockBaseModel, ChatBedrockConverse_):
         :param kwargs: the input keyword arguments
         :type kwargs: Dict
         """
-        # Extract parameters from model_kwargs to avoid circular reference issues
-        model_kwargs = kwargs.get("model_kwargs", {})
+        model_kwargs = kwargs.get("model_kwargs")
         if isinstance(model_kwargs, dict):
+            # Copy before extracting parameters to preserve the caller's dictionary.
             model_kwargs = dict(model_kwargs)
             # Extract common parameters that should be passed directly
             for param_name in ["temperature", "max_tokens", "top_p", "stop_sequences"]:
@@ -181,9 +178,6 @@ class BedrockEmbeddings(AICoreBedrockBaseModel, BedrockEmbeddings_):
     """Drop-in replacement for LangChain BedrockEmbeddings."""
 
     model_config = ConfigDict(extra="allow")
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
 
 
 def init_chat_model(
@@ -232,7 +226,10 @@ def init_chat_converse_model(
 
 
 def init_embedding_model(
-    proxy_client: BaseProxyClient, deployment: Deployment, model_id: Optional[str] = ""
+    proxy_client: BaseProxyClient,
+    deployment: Deployment,
+    model_id: Optional[str] = "",
+    **kwargs: Any,
 ):
     """Initializes an embedding model using BedrockEmbeddings.
 
@@ -242,6 +239,7 @@ def init_embedding_model(
     :type deployment: Deployment
     :param model_id: the model identifier, defaults to ''
     :type model_id: Optional[str], optional
+    :param kwargs: model parameters forwarded to `BedrockEmbeddings`, all optional.
     :return: the initialized embedding model
     :rtype: BedrockEmbeddings
     """
@@ -249,4 +247,5 @@ def init_embedding_model(
         deployment_id=deployment.deployment_id,
         proxy_client=proxy_client,
         model_id=model_id,
+        **kwargs,
     )

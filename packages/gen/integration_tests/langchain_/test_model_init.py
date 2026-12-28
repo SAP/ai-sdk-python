@@ -56,11 +56,12 @@ class TestInitModels(TestCaseAICoreSetupMixin, unittest.TestCase):
                 continue
 
             init_func = _get_init_func(model_name, model_type)
+            model_kwargs = {"max_tokens": 24} if model_type == ModelType.LLM else {}
             model = init_model(
                 model_name,
-                max_tokens=24,
                 proxy_client=self.proxy_client,
                 init_func=init_func,
+                **model_kwargs,
             )
             if model_type == ModelType.EMBEDDINGS:
                 response = model.embed_query(question)
