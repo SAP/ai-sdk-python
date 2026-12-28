@@ -389,7 +389,7 @@ def init_embedding_model(
         "deployment_id": deployment.deployment_id,
         "proxy_client": proxy_client,
         "chunk_size": 16,
-        **kwargs
+        **kwargs,
     }
     if "nvidia" in deployment.model_name.lower():
         return OpenAIEmbeddings(input_type="query", **kwarg)
