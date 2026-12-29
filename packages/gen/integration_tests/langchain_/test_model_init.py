@@ -13,8 +13,10 @@ from gen_ai_hub.proxy.langchain.init_models import (
 from integration_tests.constants import (
     OPENAI_GPT_4O_MINI_TEST_MODEL,
     AMAZON_TITAN_EMBEDDING_TEST_MODEL,
+    AMAZON_NOVA_MICRO_TEST_MODEL,
     OPENAI_EMBEDDING_TEST_MODEL,
     GEMINI_3_8_FLASH_TEST_MODEL,
+    CLAUDE_4_8_OPUS_TEST_MODEL,
 )
 from integration_tests.setup_aicore import TestCaseAICoreSetupMixin
 
@@ -28,7 +30,9 @@ class TestInitModels(TestCaseAICoreSetupMixin, unittest.TestCase):
         models = [
             GEMINI_3_8_FLASH_TEST_MODEL,
             OPENAI_GPT_4O_MINI_TEST_MODEL,
-        ]  # CLAUDE_3_7_SONNET_TEST_MODEL
+            CLAUDE_4_8_OPUS_TEST_MODEL,
+            AMAZON_NOVA_MICRO_TEST_MODEL,
+        ]
         for model in models:
             try:
                 self.proxy_client.select_deployment(model_name=model)
@@ -52,11 +56,12 @@ class TestInitModels(TestCaseAICoreSetupMixin, unittest.TestCase):
                 continue
 
             init_func = _get_init_func(model_name, model_type)
+            model_kwargs = {"max_tokens": 24} if model_type == ModelType.LLM else {}
             model = init_model(
                 model_name,
-                max_tokens=24,
                 proxy_client=self.proxy_client,
                 init_func=init_func,
+                **model_kwargs,
             )
             if model_type == ModelType.EMBEDDINGS:
                 response = model.embed_query(question)
@@ -79,7 +84,9 @@ class TestInitModels(TestCaseAICoreSetupMixin, unittest.TestCase):
             models=[
                 GEMINI_3_8_FLASH_TEST_MODEL,
                 OPENAI_GPT_4O_MINI_TEST_MODEL,
-            ],  # CLAUDE_3_7_SONNET_TEST_MODEL
+                CLAUDE_4_8_OPUS_TEST_MODEL,
+                AMAZON_NOVA_MICRO_TEST_MODEL,
+            ],
             model_type=ModelType.LLM,
             init_model=init_llm,
         )

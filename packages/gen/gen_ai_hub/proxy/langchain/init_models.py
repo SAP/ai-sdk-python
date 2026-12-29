@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from enum import Enum, auto
-from typing import Any, Callable, Dict, List, Optional, Union
+from typing import Any, Callable, Dict, List, Optional
 
 from langchain_core.embeddings import Embeddings  # pylint: disable=import-error, no-name-in-module
 from langchain_core.language_models import BaseLanguageModel
@@ -38,6 +38,7 @@ def handle_model_args_kwargs(proxy_client, args: List[Any], kwargs: Dict[str, An
     """
     main_kwarg = proxy_client.deployment_class.get_main_model_identification_kwargs()
     kwarg_names = proxy_client.deployment_class.get_model_identification_kwargs()
+    model_kwargs = {}
     if args:
         model_name = args[0]
         kwargs[main_kwarg] = model_name
@@ -46,7 +47,8 @@ def handle_model_args_kwargs(proxy_client, args: List[Any], kwargs: Dict[str, An
     else:
         raise ValueError("No model identification argument provided")
     model_identification_kwargs = {n: kwargs[n] for n in kwarg_names if n in kwargs}
-    return model_name, model_identification_kwargs, kwargs
+    model_kwargs = {k: v for k, v in kwargs.items() if k not in kwarg_names}
+    return model_name, model_identification_kwargs, model_kwargs
 
 
 class ModelType(Enum):
@@ -59,10 +61,9 @@ def _init_custom_model(
     init_func: Callable,
     args: List[Any],
     kwargs: Dict[str, Any],
-    model_kwargs: Dict[str, Any],
 ):
     proxy_client = proxy_client or get_proxy_client()
-    model_name, model_identification_kwargs, kwargs = handle_model_args_kwargs(
+    model_name, model_identification_kwargs, model_kwargs = handle_model_args_kwargs(
         proxy_client=proxy_client, args=args, kwargs=kwargs
     )
 
@@ -85,7 +86,7 @@ def _get_init_func(model_name: str, model_type: ModelType):
         if model_type == ModelType.EMBEDDINGS:
             return amazon.init_embedding_model
         else:
-            return amazon.init_chat_model
+            return amazon.init_chat_converse_model
     elif any(model_name.startswith(prefix) for prefix in ["google", "gemini"]):
         from . import google_genai
 
@@ -108,19 +109,13 @@ def _init_model(
     args: List[Any],
     kwargs: Dict[str, Any],
     init_func: Optional[Callable] = None,
-    model_kwargs: Optional[Dict[str, Any]] = None,
 ):
     proxy_client = proxy_client or get_proxy_client()
-    model_kwargs = model_kwargs or {}
     if init_func:
         return _init_custom_model(
-            proxy_client=proxy_client,
-            init_func=init_func,
-            args=args,
-            kwargs=kwargs,
-            model_kwargs=model_kwargs,
+            proxy_client=proxy_client, init_func=init_func, args=args, kwargs=kwargs
         )
-    model_name, model_identification_kwargs, kwargs = handle_model_args_kwargs(
+    model_name, model_identification_kwargs, model_kwargs = handle_model_args_kwargs(
         proxy_client=proxy_client, args=args, kwargs=kwargs
     )
     init_func = _get_init_func(model_name, model_type)
@@ -133,12 +128,7 @@ def _init_model(
 def init_llm(
     *args,
     proxy_client: Optional[BaseProxyClient] = None,
-    temperature: float = 0.0,
-    max_tokens: int = 256,
-    top_k: Optional[int] = None,
-    top_p: float = 1.0,
     init_func: Optional[Callable] = None,
-    model_id: Optional[str] = "",
     **kwargs,
 ) -> BaseLanguageModel:
     """
@@ -146,37 +136,22 @@ def init_llm(
 
     :param proxy_client: The proxy client to use for the model (optional)
     :type proxy_client: ProxyClient
-    :param temperature: The temperature parameter for model generation (default: 0.0)
-    :type temperature: float
-    :param max_tokens: The maximum number of tokens to generate (default: 256)
-    :type max_tokens: int
-    :param top_k: The top-k parameter for model generation (optional)
-    :type top_k: int
-    :param top_p: The top-p parameter for model generation (default: 1.0)
-    :type top_p: float
     :param init_func: Function to call for initializing the model, optional
     :type init_func: Callable
-    :param model_id: id of the Amazon Bedrock model, needed in case a custom Amazon Bedrock model is being
-                     initiated (optional)
-    :type model_id: str
+    :param kwargs: Model identification (e.g. ``model_name``, ``deployment_id``) and
+        model parameters. Model identification kwargs are used to select the
+        deployment; all other keyword arguments (e.g. common parameters such as
+        ``temperature``, ``max_tokens``, ``top_p``, ``stop`` / ``stop_sequences``, or
+        provider-specific parameters) are forwarded directly to the provider's
+        LangChain model class. Refer to the corresponding LangChain provider
+        integration documentation for supported parameters.
     :return: The initialized language model
     :rtype: BaseLanguageModel
     """
-    model_kwargs = {
-        "temperature": temperature,
-        "max_tokens": max_tokens,
-        "top_k": top_k,
-        "top_p": top_p,
-    }
-    if model_id:
-        model_kwargs["model_id"] = model_id
-    if "config" in kwargs:
-        model_kwargs["config"] = kwargs["config"]
     return _init_model(
         args=args,
         proxy_client=proxy_client,
         model_type=ModelType.LLM,
-        model_kwargs=model_kwargs,
         init_func=init_func,
         kwargs=kwargs,
     )
@@ -199,17 +174,17 @@ def init_embedding_model(
     :param model_id: id of the Amazon Bedrock model, needed in case a custom Amazon Bedrock model is being
                      initiated (optional)
     :type model_id: str
+    :param kwargs: Model identification kwargs select the deployment; remaining
+        parameters are forwarded directly to the provider's embedding model.
     :return: The initialized embedding model
     :rtype: Embeddings
     """
-    model_kwargs = {}
     if model_id:
-        model_kwargs["model_id"] = model_id
+        kwargs["model_id"] = model_id
     return _init_model(
         args=args,
         proxy_client=proxy_client,
         model_type=ModelType.EMBEDDINGS,
-        model_kwargs=model_kwargs,
         init_func=init_func,
         kwargs=kwargs,
     )

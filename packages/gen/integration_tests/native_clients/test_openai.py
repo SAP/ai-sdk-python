@@ -104,9 +104,7 @@ class OpenAITests(TestCaseAICoreSetupMixin, unittest.TestCase):
 
     def test_gpt_version_models(self, config_name="gpt-5-nano-latest"):
         messages = self._get_test_messages()
-        kwargs = dict(
-            config_name=config_name, messages=messages, temperature=0, seed=42
-        )
+        kwargs = dict(config_name=config_name, messages=messages, seed=42)
         response = OpenAI(
             proxy_client=self.proxy_client, max_retries=10
         ).chat.completions.create(**kwargs)
@@ -124,7 +122,6 @@ class OpenAITests(TestCaseAICoreSetupMixin, unittest.TestCase):
             model_name=model_name,
             model_version=model_version,
             messages=messages,
-            temperature=0,
             seed=42,
         )
         response = OpenAI(
@@ -140,9 +137,25 @@ class OpenAITests(TestCaseAICoreSetupMixin, unittest.TestCase):
         from gen_ai_hub.proxy.native.openai import chat
 
         messages = self._get_test_messages()
-        kwargs = dict(model_name=model, messages=messages, temperature=0, seed=42)
+        kwargs = dict(model_name=model, messages=messages, seed=42)
         response = chat.completions.create(**kwargs)
         self.assertIsInstance(response, ChatCompletion)
+
+    def test_reasoning_model_rejects_explicit_temperature(
+        self, model=OPENAI_GPT_5_TEST_MODEL_NANO
+    ):
+        """Contract: temperature is no longer silently stripped. Passing it
+        explicitly to a reasoning model that rejects it surfaces the provider's
+        400 instead of being dropped. If this starts passing, model-aware
+        temperature filtering was reintroduced somewhere.
+        """
+        messages = self._get_test_messages()
+        with self.assertRaises(openai.BadRequestError):
+            OpenAI(
+                proxy_client=self.proxy_client, max_retries=0
+            ).chat.completions.create(
+                model_name=model, messages=messages, temperature=0, seed=42
+            )
 
     def test_completion(self, model=MISTRAL_TEST_MODEL):
         prompt = ["This is a test"]
