@@ -146,6 +146,52 @@ class TestOpenAILangchain(unittest.TestCase):
                 streaming=True,
             )
 
+    def test_chat_openai_constructs_without_n(self):
+        # Regression: validate_environment used to read values["n"] directly, so
+        # removing the 'n' injection raised KeyError: 'n' on construction. The
+        # wrapper must build without an explicit 'n'.
+        chat = ChatOpenAI(
+            proxy_client=self.proxy_client, proxy_model_name="gpt-4o-mini"
+        )
+        self.assertIsNotNone(chat)
+
+    def test_openai_constructs_without_n(self):
+        # Regression: same guard for the completions wrapper.
+        llm = OpenAI(proxy_client=self.proxy_client, proxy_model_name="gpt-4-instruct")
+        self.assertIsNotNone(llm)
+
+    def test_init_llm_forwards_temperature_when_provided(self):
+        # Contract: an explicitly provided temperature must reach the model.
+        from gen_ai_hub.proxy.langchain.init_models import init_llm
+
+        llm = init_llm("gpt-4o-mini", proxy_client=self.proxy_client, temperature=0.7)
+        self.assertEqual(llm.temperature, 0.7)
+
+    def test_init_llm_omits_temperature_when_not_provided(self):
+        # Contract: when temperature is not passed, it must NOT be injected, so
+        # reasoning models that reject temperature work out of the box.
+        from gen_ai_hub.proxy.langchain.init_models import init_llm
+
+        llm = init_llm("gpt-4o-mini", proxy_client=self.proxy_client)
+        self.assertIsNone(llm.temperature)
+
+    def test_init_llm_passes_parameters_and_drops_top_k(self):
+        # top_k is not supported by OpenAI, other parameters reach the model.
+        from gen_ai_hub.proxy.langchain.init_models import init_llm
+
+        llm = init_llm(
+            "gpt-4o-mini",
+            proxy_client=self.proxy_client,
+            max_tokens=10,
+            top_k=3,
+            top_p=0.5,
+            seed=42,
+        )
+        self.assertEqual(llm.max_tokens, 10)
+        self.assertEqual(llm.top_p, 0.5)
+        self.assertEqual(llm.seed, 42)
+        self.assertNotIn("top_k", llm.model_kwargs)
+
     def test_max_completion_token(self):
         unexpected_keyword_exception_message = "got an unexpected keyword argument"
         with self.assertRaises(TypeError) as cm:
