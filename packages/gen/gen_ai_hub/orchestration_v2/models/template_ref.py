@@ -3,10 +3,10 @@ Module for template reference models.
 """
 
 from typing import Literal, Optional
-from gen_ai_hub.orchestration_v2.models.base import ABCBaseModel as BaseModel
+from gen_ai_hub._base_model import ModelDumpMixin, NoAdditionalPropertiesBaseModel
 
 
-class TemplateRefByID(BaseModel):
+class TemplateRefByID(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Represents a prompt template reference for generating prompts or conversations.
     Args:
@@ -21,7 +21,7 @@ class TemplateRefByID(BaseModel):
     scope: Optional[Literal["resource_group", "tenant"]] = "tenant"
 
 
-class TemplateRefByScenarioNameVersion(BaseModel):
+class TemplateRefByScenarioNameVersion(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Represents a prompt template reference for generating prompts or conversations.
     Args:
@@ -43,7 +43,7 @@ class TemplateRefByScenarioNameVersion(BaseModel):
     scope: Optional[Literal["resource_group", "tenant"]] = "tenant"
 
 
-class TemplateRef(BaseModel):
+class TemplateRef(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     template_ref: TemplateRefByID | TemplateRefByScenarioNameVersion
 
 

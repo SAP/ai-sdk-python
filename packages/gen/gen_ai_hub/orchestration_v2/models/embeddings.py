@@ -7,9 +7,10 @@ from typing import Optional, Dict, List, Union
 
 from pydantic import Field
 
-from gen_ai_hub.orchestration_v2.models.base import (
-    ABCBaseModel as BaseModel,
-    ResponseBaseModel,
+from gen_ai_hub._base_model import (
+    DefaultBaseModel,
+    ModelDumpMixin,
+    NoAdditionalPropertiesBaseModel,
 )
 from gen_ai_hub.orchestration_v2.models.data_masking import MaskingModuleConfig
 
@@ -62,7 +63,7 @@ class EmbeddingsInputType(str, Enum):
     IMAGE = "image"
 
 
-class EmbeddingsModelParams(BaseModel):
+class EmbeddingsModelParams(ModelDumpMixin, DefaultBaseModel):
     """
     Additional parameters for generating embeddings.
 
@@ -77,7 +78,7 @@ class EmbeddingsModelParams(BaseModel):
     normalize: Optional[bool] = None
 
 
-class EmbeddingsModelDetails(BaseModel):
+class EmbeddingsModelDetails(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     The model and parameters to be used for generating embeddings.
 
@@ -96,7 +97,7 @@ class EmbeddingsModelDetails(BaseModel):
     max_retries: Optional[int] = Field(default=2, ge=0, le=5)
 
 
-class EmbeddingsModelConfig(BaseModel):
+class EmbeddingsModelConfig(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Configuration for the embeddings model.
 
@@ -107,7 +108,7 @@ class EmbeddingsModelConfig(BaseModel):
     model: EmbeddingsModelDetails
 
 
-class EmbeddingsModuleConfigs(BaseModel):
+class EmbeddingsModuleConfigs(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Module configurations for the embeddings endpoint.
 
@@ -120,7 +121,7 @@ class EmbeddingsModuleConfigs(BaseModel):
     masking: Optional[MaskingModuleConfig] = None
 
 
-class EmbeddingsOrchestrationConfig(BaseModel):
+class EmbeddingsOrchestrationConfig(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Configuration for the Embeddings Orchestration endpoint.
 
@@ -131,7 +132,7 @@ class EmbeddingsOrchestrationConfig(BaseModel):
     modules: EmbeddingsModuleConfigs
 
 
-class EmbeddingsInput(BaseModel):
+class EmbeddingsInput(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Input for the embeddings endpoint.
 
@@ -144,7 +145,7 @@ class EmbeddingsInput(BaseModel):
     type_: Optional[EmbeddingsInputType] = Field(default=None, alias="type")
 
 
-class EmbeddingsUsage(ResponseBaseModel):
+class EmbeddingsUsage(NoAdditionalPropertiesBaseModel):
     """
     Token usage information for the embeddings request.
 
@@ -157,7 +158,7 @@ class EmbeddingsUsage(ResponseBaseModel):
     total_tokens: int
 
 
-class EmbeddingResult(ResponseBaseModel):
+class EmbeddingResult(NoAdditionalPropertiesBaseModel):
     """
     A single embedding result.
 
@@ -172,7 +173,7 @@ class EmbeddingResult(ResponseBaseModel):
     index: int
 
 
-class EmbeddingsResponse(ResponseBaseModel):
+class EmbeddingsResponse(NoAdditionalPropertiesBaseModel):
     """
     The response from the embedding model, following OpenAI specification.
 
@@ -189,7 +190,7 @@ class EmbeddingsResponse(ResponseBaseModel):
     usage: EmbeddingsUsage
 
 
-class EmbeddingsPostResponse(ResponseBaseModel):
+class EmbeddingsPostResponse(NoAdditionalPropertiesBaseModel):
     """
     Response for an embeddings POST request.
 
@@ -204,7 +205,7 @@ class EmbeddingsPostResponse(ResponseBaseModel):
     final_result: EmbeddingsResponse
 
 
-class EmbeddingsRequest(BaseModel):
+class EmbeddingsRequest(ModelDumpMixin, NoAdditionalPropertiesBaseModel):
     """
     Request body for the embeddings endpoint.
 

@@ -15,54 +15,55 @@ vector embeddings for similarity-based retrieval.
 """
 
 from typing import List, Optional, Annotated, Literal
-from pydantic import BaseModel, Field
+from pydantic import Field
 
+from gen_ai_hub._base_model import DefaultBaseModel
 
 # --- Models for Vector API ---
 
 
 # --- Common key-value metadata pair ---
-class VectorKeyValueListPair(BaseModel):
+class VectorKeyValueListPair(DefaultBaseModel):
     key: str
     value: List[str]
 
 
 # --- Embedding Config ---
-class EmbeddingConfig(BaseModel):
+class EmbeddingConfig(DefaultBaseModel):
     modelName: Optional[str] = Field(default="text-embedding-3-large")
 
 
 # --- Collection Models ---
-class CollectionCreateRequest(BaseModel):
+class CollectionCreateRequest(DefaultBaseModel):
     title: Optional[str] = None
     embeddingConfig: EmbeddingConfig
     metadata: Optional[List[VectorKeyValueListPair]] = []
 
 
-class Collection(BaseModel):
+class Collection(DefaultBaseModel):
     id: str
     title: Optional[str] = None
     embeddingConfig: EmbeddingConfig
     metadata: Optional[List[VectorKeyValueListPair]] = []
 
 
-class CollectionsListResponse(BaseModel):
+class CollectionsListResponse(DefaultBaseModel):
     count: Optional[int] = None
     resources: List[Collection]
 
 
 # --- Chunk and Document Models ---
-class TextOnlyBaseChunk(BaseModel):
+class TextOnlyBaseChunk(DefaultBaseModel):
     content: str
     metadata: Optional[List[VectorKeyValueListPair]] = []
 
 
-class BaseDocument(BaseModel):
+class BaseDocument(DefaultBaseModel):
     chunks: List[TextOnlyBaseChunk]
     metadata: List[VectorKeyValueListPair]
 
 
-class DocumentWithoutChunks(BaseModel):
+class DocumentWithoutChunks(DefaultBaseModel):
     id: str
     metadata: List[VectorKeyValueListPair]
 
@@ -71,19 +72,19 @@ class Document(BaseDocument):
     id: str
 
 
-class DocumentsCreateRequest(BaseModel):
+class DocumentsCreateRequest(DefaultBaseModel):
     documents: List[BaseDocument]
 
 
-class DocumentsUpdateRequest(BaseModel):
+class DocumentsUpdateRequest(DefaultBaseModel):
     documents: List[Document]
 
 
-class DocumentsListResponse(BaseModel):
+class DocumentsListResponse(DefaultBaseModel):
     documents: List[DocumentWithoutChunks]
 
 
-class DocumentsResponse(BaseModel):
+class DocumentsResponse(DefaultBaseModel):
     count: Optional[int] = None
     resources: List[DocumentWithoutChunks]
 
@@ -91,17 +92,17 @@ class DocumentsResponse(BaseModel):
 # --- Collection Status Models ---
 
 
-class CollectionCreatedResponse(BaseModel):
+class CollectionCreatedResponse(DefaultBaseModel):
     collectionURL: str = Field(alias="collectionUrl")
     status: Literal["CREATED"] = "CREATED"
 
 
-class CollectionDeletedResponse(BaseModel):
+class CollectionDeletedResponse(DefaultBaseModel):
     collectionURL: str = Field(alias="collectionUrl")
     status: Literal["DELETED"] = "DELETED"
 
 
-class CollectionPendingResponse(BaseModel):
+class CollectionPendingResponse(DefaultBaseModel):
     Location: str = Field(alias="location")
     status: Literal["PENDING"] = "PENDING"
 
@@ -116,18 +117,18 @@ CollectionDeletionStatusResponse = Annotated[
 
 
 # --- Vector Search Models ---
-class VectorSearchConfiguration(BaseModel):
+class VectorSearchConfiguration(DefaultBaseModel):
     maxChunkCount: Optional[int] = None
     maxDocumentCount: Optional[int] = None
 
 
-class VectorSearchDocumentKeyValueListPair(BaseModel):
+class VectorSearchDocumentKeyValueListPair(DefaultBaseModel):
     key: str
     value: List[str]
     selectMode: Optional[List[str]] = None
 
 
-class VectorSearchFilter(BaseModel):
+class VectorSearchFilter(DefaultBaseModel):
     id: str
     collectionIds: List[str]
     configuration: VectorSearchConfiguration
@@ -136,35 +137,35 @@ class VectorSearchFilter(BaseModel):
     chunkMetadata: Optional[List[VectorKeyValueListPair]] = []
 
 
-class TextSearchRequest(BaseModel):
+class TextSearchRequest(DefaultBaseModel):
     query: str
     filters: List[VectorSearchFilter]
 
 
 # --- Vector Search Results ---
-class VectorChunk(BaseModel):
+class VectorChunk(DefaultBaseModel):
     id: str
     content: str
     metadata: Optional[List[VectorKeyValueListPair]] = []
 
 
-class DocumentOutput(BaseModel):
+class DocumentOutput(DefaultBaseModel):
     id: str
     metadata: Optional[List[VectorKeyValueListPair]] = []
     chunks: List[VectorChunk]
 
 
-class DocumentsChunk(BaseModel):
+class DocumentsChunk(DefaultBaseModel):
     id: str
     title: str
     metadata: Optional[List[VectorKeyValueListPair]] = []
     documents: List[DocumentOutput]
 
 
-class VectorPerFilterSearchResult(BaseModel):
+class VectorPerFilterSearchResult(DefaultBaseModel):
     filterId: str
     results: List[DocumentsChunk]
 
 
-class VectorSearchResults(BaseModel):
+class VectorSearchResults(DefaultBaseModel):
     results: List[VectorPerFilterSearchResult]

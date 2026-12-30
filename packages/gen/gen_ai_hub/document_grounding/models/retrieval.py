@@ -15,13 +15,14 @@ for precise content retrieval across multiple repository types.
 """
 
 from typing import List, Optional, Union, Literal
-from pydantic import BaseModel, Field
+from pydantic import Field
 
+from gen_ai_hub._base_model import DefaultBaseModel
 
 # --- Common Key/Value models ---
 
 
-class RetrievalKeyValueListPair(BaseModel):
+class RetrievalKeyValueListPair(DefaultBaseModel):
     key: str
     value: List[str]
 
@@ -30,7 +31,7 @@ class RetrievalDocumentKeyValueListPair(RetrievalKeyValueListPair):
     matchMode: Optional[str]
 
 
-class RetrievalSearchDocumentKeyValueListPair(BaseModel):
+class RetrievalSearchDocumentKeyValueListPair(DefaultBaseModel):
     key: str
     value: List[str]
     selectMode: Optional[List[str]] = None
@@ -39,13 +40,13 @@ class RetrievalSearchDocumentKeyValueListPair(BaseModel):
 # --- Retrieval Chunk and Document models ---
 
 
-class RetrievalChunk(BaseModel):
+class RetrievalChunk(DefaultBaseModel):
     id: str
     content: str
     metadata: Optional[List[RetrievalKeyValueListPair]] = Field(default_factory=list)
 
 
-class RetrievalDocument(BaseModel):
+class RetrievalDocument(DefaultBaseModel):
     id: str
     metadata: Optional[List[RetrievalDocumentKeyValueListPair]] = Field(
         default_factory=list
@@ -58,14 +59,14 @@ class RetrievalDocument(BaseModel):
 DataRepositoryType = Union[Literal["vector", "help.sap.com"], str]
 
 
-class DataRepository(BaseModel):
+class DataRepository(DefaultBaseModel):
     id: str
     title: str
     type: DataRepositoryType
     metadata: Optional[List[RetrievalKeyValueListPair]] = Field(default_factory=list)
 
 
-class DataRepositoryWithDocuments(BaseModel):
+class DataRepositoryWithDocuments(DefaultBaseModel):
     id: str
     title: str
     metadata: Optional[List[RetrievalKeyValueListPair]] = Field(default_factory=list)
@@ -75,12 +76,12 @@ class DataRepositoryWithDocuments(BaseModel):
 # --- Retrieval Filter and Configuration models ---
 
 
-class RetrievalSearchConfiguration(BaseModel):
+class RetrievalSearchConfiguration(DefaultBaseModel):
     maxChunkCount: Optional[int] = None
     maxDocumentCount: Optional[int] = None
 
 
-class RetrievalSearchFilter(BaseModel):
+class RetrievalSearchFilter(DefaultBaseModel):
     id: str
     dataRepositoryType: DataRepositoryType
     searchConfiguration: Optional[RetrievalSearchConfiguration] = Field(
@@ -101,30 +102,30 @@ class RetrievalSearchFilter(BaseModel):
 # --- Retrieval Search Input and Results ---
 
 
-class RetrievalSearchInput(BaseModel):
+class RetrievalSearchInput(DefaultBaseModel):
     query: str
     filters: List[RetrievalSearchFilter]
 
 
-class RetrievalDataRepositorySearchResult(BaseModel):
+class RetrievalDataRepositorySearchResult(DefaultBaseModel):
     dataRepository: DataRepositoryWithDocuments
 
 
-class RetrievalPerFilterSearchResult(BaseModel):
+class RetrievalPerFilterSearchResult(DefaultBaseModel):
     filterId: str
     results: List[RetrievalDataRepositorySearchResult] = Field(default_factory=list)
 
 
-class RetrievalPerFilterSearchResultError(BaseModel):
+class RetrievalPerFilterSearchResultError(DefaultBaseModel):
     message: str
 
 
-class RetrievalPerFilterSearchResultWithError(BaseModel):
+class RetrievalPerFilterSearchResultWithError(DefaultBaseModel):
     filterId: str
     error: RetrievalPerFilterSearchResultError
 
 
-class RetrievalSearchResults(BaseModel):
+class RetrievalSearchResults(DefaultBaseModel):
     results: List[
         Union[RetrievalPerFilterSearchResult, RetrievalPerFilterSearchResultWithError]
     ]
@@ -133,6 +134,6 @@ class RetrievalSearchResults(BaseModel):
 # --- List & Single Repository responses ---
 
 
-class DataRepositories(BaseModel):
+class DataRepositories(DefaultBaseModel):
     count: Optional[int] = None
     resources: List[DataRepository]
